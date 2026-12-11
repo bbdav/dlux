@@ -433,11 +433,22 @@ function filter(chip: HTMLElement, sync = true) {
   const tag = chip.dataset.tag!;
   $$('.fchip', doc).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
   let n = 0;
-  $$('.wl > li', doc).forEach((li) => {
-    const on = tag === 'All' || (li.dataset.tags ?? '').split('|').includes(tag);
-    if (on && li.hidden && !reduce()) { li.classList.remove('rise'); void li.offsetWidth; li.classList.add('rise'); }
-    li.hidden = !on; if (on) n++;
-  });
+  const lis = $$('.wl > li', doc);
+  const vt = sync && !reduce() && 'startViewTransition' in document;
+  const apply = () => {
+    n = 0;
+    lis.forEach((li) => {
+      const on = tag === 'All' || (li.dataset.tags ?? '').split('|').includes(tag);
+      if (!vt && on && li.hidden && !reduce()) { li.classList.remove('rise'); void li.offsetWidth; li.classList.add('rise'); }
+      li.hidden = !on; if (on) n++;
+    });
+  };
+  if (vt) {
+    // Rows that stay glide to their new place; the others fade out or in.
+    lis.forEach((li, k) => { li.style.setProperty('view-transition-name', 'wr' + k); li.style.setProperty('view-transition-class', 'wr'); });
+    const t = document.startViewTransition(apply);
+    t.finished.finally(() => lis.forEach((li) => { li.style.removeProperty('view-transition-name'); li.style.removeProperty('view-transition-class'); }));
+  } else apply();
   // Keep the filter in the address so refresh, Back and shared links keep it.
   if (sync && !chip.closest('#ps') && location.pathname.startsWith('/work')) {
     const u = new URL(location.href);
