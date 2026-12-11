@@ -502,5 +502,10 @@ a.cite{text-decoration:none}
 @media (max-width: 899px){.entry{justify-content:flex-start}.entry .in{margin-bottom:0}}
 /* lightbox: let the script own one-finger gestures, keep pinch-zoom */
 .lbstage{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none}
-.lbimg{-webkit-user-drag:none;will-change:transform}
+.lbimg{-webkit-user-drag:none;animation:none}
+.lbstage{overflow:hidden}
+.lbtrack{position:absolute;inset:0;will-change:transform;backface-visibility:hidden;pointer-events:none}
+.lbtrack.lbin{animation:lbImg .35s var(--ease) both}
+.lbslot{position:absolute;inset:0;pointer-events:none}
+.lbslot .lbimg{pointer-events:auto}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

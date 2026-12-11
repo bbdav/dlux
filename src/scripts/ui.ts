@@ -44,40 +44,86 @@ function setMenu(open: boolean, focusBtn = false) {
 }
 
 /* ---------------------------------------------------------------- lightbox */
+// Images sit on a track of three slots (previous, current, next), all loaded.
+// Stepping slides the whole track by one slot, then quietly re-centres it, so
+// the motion is continuous and the current image never reloads.
 type Shot = { src: string; alt: string };
-let lb: { imgs: Shot[]; i: number; k: number; cap: string; vid?: string; opener: HTMLElement } | null = null;
+let lb: { imgs: Shot[]; i: number; cap: string; vid?: string; opener: HTMLElement } | null = null;
 
 const lbEl = () => $('.lb');
+const GAP = 24;
+let track: HTMLElement | null = null;
+let settling: (() => void) | null = null;
 
-function renderLb(anim = '') {
+function slot(s: Shot, pos: number, current = false) {
+  const el = document.createElement('div');
+  el.className = 'lbslot';
+  el.style.transform = `translateX(calc(${pos * 100}% + ${pos * GAP}px))`;
+  if (!current) el.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.className = 'lbimg'; img.decoding = 'async'; img.draggable = false;
+  img.src = s.src; img.alt = current ? s.alt : '';
+  el.appendChild(img);
+  return el;
+}
+
+function fillTrack() {
+  if (!lb || !track) return;
+  const n = lb.imgs.length, at = (k: number) => lb!.imgs[(k + n) % n];
+  track.replaceChildren(...(n > 1 ? [slot(at(lb.i - 1), -1), slot(at(lb.i), 0, true), slot(at(lb.i + 1), 1)] : [slot(at(lb.i), 0, true)]));
+}
+
+function syncLbText() {
   const d = lbEl(); if (!d || !lb) return;
-  const stage = $('.lbstage', d)!; const yt = $<HTMLAnchorElement>('.lbyt', d)!;
   const multi = lb.imgs.length > 1;
   $('.lbc', d)!.textContent = multi ? `${lb.i + 1} of ${lb.imgs.length}` : '';
-  $$('.lbn', d).forEach((b) => { b.hidden = !multi; });
+  $('.lbcap span', d)!.textContent = lb.vid ? lb.cap : (lb.cap || lb.imgs[lb.i].alt);
+}
+
+function renderLb() {
+  const d = lbEl(); if (!d || !lb) return;
+  const stage = $('.lbstage', d)!; const yt = $<HTMLAnchorElement>('.lbyt', d)!;
+  $$('.lbn', d).forEach((b) => { b.hidden = lb!.imgs.length < 2; });
+  syncLbText();
   if (lb.vid) {
     yt.hidden = false; yt.href = 'https://www.youtube.com/watch?v=' + lb.vid;
-    stage.innerHTML = '';
     const w = document.createElement('div'); w.className = 'lbvid';
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${lb.vid}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
     f.title = lb.cap || 'Video';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-    w.appendChild(f); stage.appendChild(w);
-    $('.lbcap span', d)!.textContent = lb.cap;
+    w.appendChild(f); stage.replaceChildren(w); track = null;
     d.setAttribute('aria-label', 'Video player');
     return;
   }
   yt.hidden = true;
   d.setAttribute('aria-label', 'Image viewer');
-  const s = lb.imgs[lb.i];
-  let img = $<HTMLImageElement>('.lbimg', stage);
-  if (!img) { stage.innerHTML = ''; img = document.createElement('img'); img.className = 'lbimg'; img.decoding = 'async'; stage.appendChild(img); }
-  img.removeAttribute('style');
-  img.className = 'lbimg' + (anim ? ' ' + anim : '');
-  img.src = s.src; img.alt = s.alt;
-  $('.lbcap span', d)!.textContent = lb.cap || s.alt;
+  track = document.createElement('div'); track.className = 'lbtrack lbin';
+  stage.replaceChildren(track);
+  fillTrack();
+}
+
+const setTrack = (x: number, y = 0, ms = 0) => {
+  if (!track) return;
+  track.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1), opacity ${ms}ms ease` : 'none';
+  track.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+};
+
+/** Animate the track to `to` px, then run `done`. Works with reduced motion too. */
+function glide(to: number, ms: number, done?: () => void) {
+  if (!track) return;
+  const t = track;
+  track.classList.remove('lbin');
+  if (reduce()) ms = 0;
+  let fired = false;
+  const end = () => { if (fired) return; fired = true; settling = null; t.removeEventListener('transitionend', onEnd); done?.(); };
+  const onEnd = (e: TransitionEvent) => { if (e.target === t && e.propertyName === 'transform') end(); };
+  settling = end;
+  if (!ms) { setTrack(to); end(); return; }
+  t.addEventListener('transitionend', onEnd);
+  requestAnimationFrame(() => setTrack(to, 0, ms));
+  setTimeout(end, ms + 80);
 }
 
 function openLb(state: NonNullable<typeof lb>) {
@@ -91,9 +137,10 @@ function openLb(state: NonNullable<typeof lb>) {
 
 function closeLb() {
   const d = lbEl(); if (!d || !lb) return;
-  const { opener, i, vid } = lb; lb = null;
+  settling?.();
+  const { opener, i, vid } = lb; lb = null; track = null;
   d.hidden = true;
-  $('.lbstage', d)!.innerHTML = '';
+  $('.lbstage', d)!.replaceChildren();
   document.documentElement.classList.remove('lb-open');
   let target: HTMLElement = opener;
   const trk = !vid && opener.closest('figure')?.querySelector<HTMLElement>('.trk');
@@ -104,11 +151,30 @@ function closeLb() {
   target.focus({ preventScroll: true });
 }
 
-function stepLb(dir: number) {
-  if (!lb || lb.imgs.length < 2) return;
-  const n = lb.imgs.length; lb.i = (lb.i + dir + n) % n; lb.k++;
-  [lb.i + 1, lb.i - 1].forEach((j) => { const im = new Image(); im.src = lb!.imgs[(j + n) % n].src; });
-  renderLb(reduce() ? '' : (dir > 0 ? 'n' : 'p') + (lb.k % 2 ? '1' : '2'));
+/** Slide one image along. `from` is where a drag left the track. */
+function stepLb(dir: number, from = 0, ms = 380) {
+  if (!lb || lb.imgs.length < 2 || !track) return;
+  settling?.(); // finish any slide in progress first
+  const n = lb.imgs.length;
+  const w = track.clientWidth + GAP;
+  if (from) setTrack(from);
+  lb.i = (lb.i + dir + n) % n;
+  syncLbText();
+  glide(-dir * w, ms, () => {
+    if (!lb || !track) return;
+    // Rotate the slots instead of reloading: the visible image stays in place.
+    const slots = [...track.children] as HTMLElement[];
+    const at = (k: number) => lb!.imgs[(k + n) % n];
+    if (dir > 0) { const first = slots[0]; first.querySelector('img')!.src = at(lb.i + 1).src; track.appendChild(first); }
+    else { const last = slots[slots.length - 1]; last.querySelector('img')!.src = at(lb.i - 1).src; track.prepend(last); }
+    ([...track.children] as HTMLElement[]).forEach((el, k) => {
+      const pos = k - 1, img = el.querySelector('img')!;
+      el.style.transform = `translateX(calc(${pos * 100}% + ${pos * GAP}px))`;
+      img.alt = pos === 0 ? at(lb!.i).alt : '';
+      if (pos === 0) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
+    });
+    setTrack(0);
+  });
 }
 
 function zoom(b: HTMLElement) {
@@ -119,43 +185,51 @@ function zoom(b: HTMLElement) {
     return { src: z.dataset.full || im?.currentSrc || im?.src || '', alt: im?.alt || '' };
   });
   const fc = $('figcaption > span', fig) ?? $('figcaption', fig);
-  openLb({ imgs, i: Math.max(0, zs.indexOf(b)), k: 0, cap: fc?.textContent?.trim() ?? '', opener: b });
+  openLb({ imgs, i: Math.max(0, zs.indexOf(b)), cap: fc?.textContent?.trim() ?? '', opener: b });
 }
 
-/** Touch: the image follows the finger; swipe sideways to step, down to close. */
+/** Touch: the track follows the finger; swipe sideways to step, down to close. */
 let swiped = false;
 function lbSwipe(e: PointerEvent) {
-  if (!lb || lb.vid || e.pointerType === 'mouse' || !e.isPrimary) return;
-  const img = $<HTMLImageElement>('.lb .lbimg'); if (!img) return;
-  const x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
+  if (!lb || lb.vid || !track || e.pointerType === 'mouse' || !e.isPrimary) return;
+  settling?.();
+  const x0 = e.clientX, y0 = e.clientY;
   const multi = lb.imgs.length > 1;
+  const stage = track.parentElement!;
   let dx = 0, dy = 0, axis: '' | 'x' | 'y' = '', raf = 0;
+  let vx = 0, lx = x0, lt = performance.now();
   const paint = () => {
     raf = 0;
-    const x = axis === 'x' ? (multi ? dx : dx * 0.25) : 0;
-    const y = axis === 'y' ? Math.max(0, dy) : 0;
-    img.style.animation = 'none';
-    img.style.transition = 'none';
-    img.style.transform = `translate(${x}px, ${y}px) scale(${axis === 'y' ? 1 - Math.min(y, 300) / 1500 : 1})`;
-    img.style.opacity = String(axis === 'y' ? 1 - Math.min(y, 300) / 500 : 1 - Math.min(Math.abs(x), 300) / 900);
+    if (axis === 'x') setTrack(multi ? dx : dx * 0.25);
+    else { const y = Math.max(0, dy); setTrack(0, y); stage.style.opacity = String(1 - Math.min(y, 320) / 520); }
   };
   const mv = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return;
     dx = ev.clientX - x0; dy = ev.clientY - y0;
-    if (!axis) { if (Math.hypot(dx, dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+    const now = performance.now(); vx = 0.7 * ((ev.clientX - lx) / Math.max(1, now - lt)) + 0.3 * vx; lx = ev.clientX; lt = now;
+    if (!axis) { if (Math.hypot(dx, dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; track?.classList.remove('lbin'); }
     if (!raf) raf = requestAnimationFrame(paint);
   };
   const up = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return;
     removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     if (raf) cancelAnimationFrame(raf);
-    if (!axis) return;
+    if (!axis || !track) return;
     swiped = true; setTimeout(() => { swiped = false; }, 350);
-    const v = (axis === 'x' ? dx : dy) / Math.max(1, performance.now() - t0);
-    if (axis === 'x' && multi && ev.type === 'pointerup' && (Math.abs(dx) > 60 || Math.abs(v) > 0.45)) { stepLb(dx < 0 ? 1 : -1); return; }
-    if (axis === 'y' && ev.type === 'pointerup' && (dy > 110 || v > 0.6)) { closeLb(); return; }
-    img.style.transition = 'transform .3s var(--ease), opacity .3s var(--ease)';
-    img.style.transform = ''; img.style.opacity = '';
+    const ok = ev.type === 'pointerup';
+    if (axis === 'x') {
+      const w = track.clientWidth + GAP;
+      if (multi && ok && (Math.abs(dx) > w * 0.2 || Math.abs(vx) > 0.4) && Math.sign(dx) === Math.sign(vx || dx)) {
+        // Finish at the finger's speed: shorter slide when flicked fast.
+        const left = w - Math.abs(dx);
+        const ms = Math.max(160, Math.min(380, left / Math.max(Math.abs(vx), 1.2)));
+        stepLb(dx < 0 ? 1 : -1, dx, ms);
+      } else glide(0, 300);
+      return;
+    }
+    if (ok && dy > 110) { closeLb(); stage.style.opacity = ''; return; }
+    stage.style.transition = 'opacity .3s ease'; stage.style.opacity = '';
+    glide(0, 300, () => { stage.style.transition = ''; });
   };
   addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
@@ -252,7 +326,7 @@ document.addEventListener('click', (e) => {
   const xv = el.closest<HTMLAnchorElement>('a.xv[data-vid]');
   if (xv && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
     e.preventDefault();
-    openLb({ imgs: [], i: 0, k: 0, cap: xv.dataset.title || 'Video', vid: xv.dataset.vid, opener: xv });
+    openLb({ imgs: [], i: 0, cap: xv.dataset.title || 'Video', vid: xv.dataset.vid, opener: xv });
     return;
   }
   const cb = el.closest<HTMLElement>('.cprev, .cnext');
