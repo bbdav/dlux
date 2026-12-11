@@ -69,6 +69,7 @@ function slot(s: Shot, pos: number, current = false) {
 
 function fillTrack() {
   if (!lb || !track) return;
+  z = { s: 1, x: 0, y: 0 }; lbEl()?.classList.remove('zoomed');
   const n = lb.imgs.length, at = (k: number) => lb!.imgs[(k + n) % n];
   track.replaceChildren(...(n > 1 ? [slot(at(lb.i - 1), -1), slot(at(lb.i), 0, true), slot(at(lb.i + 1), 1)] : [slot(at(lb.i), 0, true)]));
 }
@@ -138,6 +139,7 @@ function openLb(state: NonNullable<typeof lb>) {
 function closeLb() {
   const d = lbEl(); if (!d || !lb) return;
   settling?.();
+  z = { s: 1, x: 0, y: 0 }; pts.clear(); mode = ''; d.classList.remove('zoomed');
   const { opener, i, vid } = lb; lb = null; track = null;
   d.hidden = true;
   $('.lbstage', d)!.replaceChildren();
@@ -155,6 +157,7 @@ function closeLb() {
 function stepLb(dir: number, from = 0, ms = 380) {
   if (!lb || lb.imgs.length < 2 || !track) return;
   settling?.(); // finish any slide in progress first
+  resetZoom();
   const n = lb.imgs.length;
   const w = track.clientWidth + GAP;
   if (from) setTrack(from);
@@ -205,6 +208,12 @@ function lbSwipe(e: PointerEvent) {
   };
   const mv = (ev: PointerEvent) => {
     if (ev.pointerId !== e.pointerId) return;
+    if (pts.size > 1 || z.s > 1) { // a pinch took over
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (raf) cancelAnimationFrame(raf);
+      setTrack(0); stage.style.opacity = '';
+      return;
+    }
     dx = ev.clientX - x0; dy = ev.clientY - y0;
     const now = performance.now(); vx = 0.7 * ((ev.clientX - lx) / Math.max(1, now - lt)) + 0.3 * vx; lx = ev.clientX; lt = now;
     if (!axis) { if (Math.hypot(dx, dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; track?.classList.remove('lbin'); }
@@ -233,6 +242,120 @@ function lbSwipe(e: PointerEvent) {
   };
   addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
+
+/* Zoom: pinch, double-tap (touch), click (mouse), ctrl/trackpad wheel and +/-.
+   Only the current image scales; the page itself never zooms. */
+const ZMAX = 5, ZTAP = 2.5;
+let z = { s: 1, x: 0, y: 0 };
+const pts = new Map<number, { x: number; y: number }>();
+let mode: '' | 'pinch' | 'pan' = '';
+let g = { d0: 1, s0: 1, qx: 0, qy: 0, px: 0, py: 0, x0: 0, y0: 0 };
+let tap = { t: 0, x: 0, y: 0 }, moved = false, multiTouch = false, zraf = 0, lastType = '';
+
+const curImg = () => track?.querySelector<HTMLImageElement>('.lbslot:not([aria-hidden]) .lbimg') ?? null;
+function lim(img: HTMLElement, s: number) {
+  const st = track!.parentElement!;
+  return { bx: Math.max(0, (img.offsetWidth * s - st.clientWidth) / 2), by: Math.max(0, (img.offsetHeight * s - st.clientHeight) / 2) };
+}
+function fit(img: HTMLElement, n: typeof z) {
+  const s = Math.max(1, Math.min(ZMAX, n.s)); const { bx, by } = lim(img, s);
+  return s === 1 ? { s: 1, x: 0, y: 0 } : { s, x: Math.max(-bx, Math.min(bx, n.x)), y: Math.max(-by, Math.min(by, n.y)) };
+}
+function setZoom(n: typeof z, ms = 0) {
+  const img = curImg(); if (!img) return;
+  z = n;
+  img.style.transition = ms && !reduce() ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1)` : 'none';
+  img.style.transform = n.s === 1 && !n.x && !n.y ? '' : `translate3d(${n.x}px, ${n.y}px, 0) scale(${n.s})`;
+  lbEl()?.classList.toggle('zoomed', n.s > 1.01);
+}
+function resetZoom(ms = 0) { if (z.s !== 1 || z.x || z.y) setZoom({ s: 1, x: 0, y: 0 }, ms); }
+// Scale to `s` keeping the image point under (px, py) fixed on screen.
+function zoomAt(s: number, px: number, py: number, ms = 0, clamp = true) {
+  const img = curImg(); if (!img) return;
+  const r = img.getBoundingClientRect();
+  const cx = r.left + r.width / 2 - z.x, cy = r.top + r.height / 2 - z.y;
+  const qx = (px - cx - z.x) / z.s, qy = (py - cy - z.y) / z.s;
+  const n = { s, x: px - cx - s * qx, y: py - cy - s * qy };
+  setZoom(clamp ? fit(img, n) : n, ms);
+}
+function toggleZoom(px: number, py: number) {
+  if (z.s > 1.01) setZoom({ s: 1, x: 0, y: 0 }, 300); else zoomAt(ZTAP, px, py, 300);
+}
+const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+
+function zDown(e: PointerEvent) {
+  if (!lb || lb.vid || !track) return false;
+  lastType = e.pointerType;
+  if (e.pointerType === 'mouse') {
+    if (e.button !== 0 || z.s <= 1.01 || !(e.target as HTMLElement).closest('.lbimg')) return false;
+    e.preventDefault();
+  }
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) { moved = false; multiTouch = false; g.px = e.clientX; g.py = e.clientY; }
+  if (pts.size === 2) {
+    multiTouch = true; mode = 'pinch';
+    const m = mid(), img = curImg(); if (!img) return true;
+    const r = img.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - z.x, cy = r.top + r.height / 2 - z.y;
+    g = { ...g, d0: m.d, s0: z.s, qx: (m.x - cx - z.x) / z.s, qy: (m.y - cy - z.y) / z.s };
+    return true;
+  }
+  if (pts.size === 1 && z.s > 1.01) { mode = 'pan'; g.x0 = z.x; g.y0 = z.y; return true; }
+  return false; // let the swipe handle it
+}
+addEventListener('pointermove', (e) => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  p.x = e.clientX; p.y = e.clientY;
+  if (Math.hypot(e.clientX - g.px, e.clientY - g.py) > 10) moved = true;
+  if (!mode || zraf) return;
+  zraf = requestAnimationFrame(() => {
+    zraf = 0; const img = curImg(); if (!img || !mode) return;
+    if (mode === 'pinch' && pts.size >= 2) {
+      const m = mid();
+      const s = Math.max(0.8, Math.min(ZMAX * 1.25, g.s0 * (m.d / g.d0)));
+      const r = img.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - z.x, cy = r.top + r.height / 2 - z.y;
+      setZoom({ s, x: m.x - cx - s * g.qx, y: m.y - cy - s * g.qy });
+    } else if (mode === 'pan') {
+      const q = [...pts.values()][0];
+      const { bx, by } = lim(img, z.s);
+      const rub = (v: number, b: number) => (v > b ? b + (v - b) * 0.35 : v < -b ? -b + (v + b) * 0.35 : v);
+      setZoom({ s: z.s, x: rub(g.x0 + q.x - g.px, bx), y: rub(g.y0 + q.y - g.py, by) });
+    }
+  });
+}, { passive: true });
+function zUp(e: PointerEvent) {
+  if (!pts.has(e.pointerId)) return;
+  pts.delete(e.pointerId);
+  const img = curImg();
+  if (mode === 'pinch' && pts.size === 1) {
+    // One finger left: carry on panning from where it is.
+    const q = [...pts.values()][0]; mode = 'pan'; g.px = q.x; g.py = q.y; g.x0 = z.x; g.y0 = z.y; return;
+  }
+  if (pts.size) return;
+  const was = mode; mode = '';
+  if (zraf) { cancelAnimationFrame(zraf); zraf = 0; }
+  if (was && img) setZoom(fit(img, z), 260);
+  if (moved || multiTouch) { swiped = true; setTimeout(() => { swiped = false; }, 350); return; }
+  // Double tap on the image (touch / pen).
+  if (e.pointerType === 'mouse' || e.type !== 'pointerup' || !(e.target as HTMLElement).closest?.('.lbimg')) return;
+  const now = performance.now();
+  if (now - tap.t < 320 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 32) {
+    tap.t = 0; toggleZoom(e.clientX, e.clientY);
+    swiped = true; setTimeout(() => { swiped = false; }, 350);
+  } else tap = { t: now, x: e.clientX, y: e.clientY };
+}
+addEventListener('pointerup', zUp); addEventListener('pointercancel', zUp);
+// Trackpad pinch and ctrl+wheel zoom the image; plain wheel pans it while zoomed.
+addEventListener('wheel', (e) => {
+  if (!lb || lb.vid || !track || !(e.target as HTMLElement).closest?.('.lbstage')) return;
+  const img = curImg(); if (!img) return;
+  if (e.ctrlKey) { e.preventDefault(); zoomAt(z.s * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); return; }
+  if (z.s > 1.01) { e.preventDefault(); setZoom(fit(img, { s: z.s, x: z.x - e.deltaX, y: z.y - e.deltaY })); }
+}, { passive: false });
+// iOS Safari: stop its own page pinch while the viewer is open.
+['gesturestart', 'gesturechange'].forEach((t) => addEventListener(t, (e) => { if (lb) e.preventDefault(); }, { passive: false } as AddEventListenerOptions));
+addEventListener('resize', () => { if (lb) resetZoom(); });
 
 /* ---------------------------------------------------------------- carousels */
 let dragMoved = false;
@@ -318,6 +441,8 @@ document.addEventListener('click', (e) => {
     if (el.closest('.lbclose')) { closeLb(); return; }
     if (el.closest('.lbp')) { stepLb(-1); return; }
     if (el.closest('.lbx')) { stepLb(1); return; }
+    const im = el.closest<HTMLElement>('.lbimg');
+    if (im && lastType === 'mouse') { const r = e as MouseEvent; toggleZoom(r.clientX, r.clientY); return; }
     if (el === d || el.classList.contains('lbstage') || el.classList.contains('lbcap')) closeLb();
     return;
   }
@@ -351,7 +476,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('pointerdown', (e) => {
-  if (lb && (e.target as HTMLElement).closest('.lbstage')) { lbSwipe(e); return; }
+  if (lb && (e.target as HTMLElement).closest('.lbstage')) { if (!zDown(e)) lbSwipe(e); return; }
   const t = (e.target as HTMLElement).closest<HTMLElement>('.trk');
   if (t) dragStart(e, t);
 });
@@ -360,6 +485,12 @@ document.addEventListener('keydown', (e) => {
   const d = lbEl();
   if (lb && d && !d.hidden) {
     if (e.key === 'Escape') { e.preventDefault(); closeLb(); }
+    else if ((e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') && curImg()) {
+      e.preventDefault();
+      const r = lbEl()!.querySelector('.lbstage')!.getBoundingClientRect();
+      const s = e.key === '0' ? 1 : e.key === '-' ? Math.max(1, z.s / 1.5) : Math.min(ZMAX, z.s * 1.5);
+      zoomAt(s, r.left + r.width / 2, r.top + r.height / 2, 220);
+    }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLb(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); stepLb(1); }
     else if (e.key === 'Tab') {
