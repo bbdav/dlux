@@ -3,6 +3,7 @@
 import icons from '../data/icons.json';
 import spin from '../data/spin.svg?raw';
 import { hydrate, copy, announce } from './ui';
+import { makeRouter } from './route';
 
 type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string };
 type Case = { title: string; client: string; year: string; thumb: string; i: number };
@@ -11,6 +12,7 @@ type Seg = { w: string } | { c: string; post: string };
 type Turn = {
   i: number; asked: string; segs: Seg[]; order: string[];
   phase: 'reading' | 'streaming' | 'stopped' | 'done';
+  follow: number[];
   shown: number; readStep: number;
   el: HTMLElement; amsg: HTMLElement; ans: HTMLElement; reads: HTMLElement;
 };
@@ -30,59 +32,14 @@ const ask1 = $<HTMLInputElement>('#ask'), ask2 = $<HTMLInputElement>('#ask2');
 const dnote = $('#dnote'), live = $('#live');
 const HOME_TITLE = document.title;
 const NAV: Record<string, string> = { work: 'All work', about: 'About', resume: 'Résumé', contact: 'Contact' };
-const QUIPS = {
-  age: ['A designer never reveals their age, only their years of experience: more than twenty.', 'Old enough to have designed for 1024 by 768. Young enough to still argue about corner radii.', 'My age is under NDA. My experience isn’t: twenty years and nine companies.'],
-  rude: ['Noted. I’ve had harsher design critiques, and I shipped those projects anyway. Want the numbers?', 'Fair. I’ll file that under qualitative feedback. Meanwhile, ask me about something I’m better at than comebacks.'],
-};
 
 let turns: Turn[] = [];
 let timers: number[] = [];
 let iv = 0;
-let quip = 0;
 let pane_key = '';
 
 /* ---------------------------------------------------------------- routing a typed question */
-function route(raw: string): { i: number; ans?: string } {
-  const t = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const ws = t.match(/[a-z0-9]+/g) || [];
-  const s = ' ' + ws.join(' ') + ' ';
-  const has = (k: string) => s.includes(' ' + k + ' ');
-  const any = (L: string[]) => L.some(has);
-  if (any(['how old', 'your age', 'age', 'born', 'birthday', 'old are you'])) return { i: 8, ans: QUIPS.age[quip++ % QUIPS.age.length] };
-  if (any(['stupid', 'idiot', 'dumb', 'suck', 'sucks', 'wtf', 'fuck', 'shit', 'crap', 'ugly', 'boring', 'lame', 'trash', 'garbage', 'hate', 'useless', 'loser', 'moron'])) return { i: 9, ans: QUIPS.rude[quip++ % QUIPS.rude.length] };
-  if (any(['salary', 'rate', 'rates', 'pay', 'paid', 'money', 'compensation', 'hourly', 'cost', 'price', 'charge'])) return { i: 12 };
-  const K: (number | string)[][] = [
-    [13, 'how do you work', 'how you work', 'process', 'approach', 'principles', 'philosophy', 'beliefs', 'values'],
-    [15, 'research', 'researcher', 'interview', 'interviews', 'usability', 'user testing', 'usability testing', 'testing', 'survey', 'surveys', 'persona', 'personas', 'journey', 'journey map', 'discovery', 'insights', 'ab test', 'a b test', 'validate', 'validation', 'methods', 'method', 'ux research'],
-    [24, 'ai', 'a i', 'artificial intelligence', 'llm', 'llms', 'gpt', 'chatgpt', 'openai', 'gemini', 'claude', 'claude code', 'claude design', 'figma agent', 'figma ai', 'figma make', 'cursor', 'copilot', 'machine learning', 'ml', 'genai', 'gen ai', 'generative', 'prompt', 'prompts', 'prompting', 'agent', 'agents', 'agentic', 'vibe coding', 'automation', 'chatbot', 'assistant', 'ai native'],
-    [14, 'skills', 'skill', 'tools', 'tool', 'code', 'coding', 'react', 'typescript', 'tailwind', 'astro', 'framer', 'developer', 'frontend', 'stack', 'figma'],
-    [0, 'now', 'current', 'currently', 'working on', 'work on', 'recent', 'recently', 'lately', 'oec', 'these days', 'today', 'job'],
-    [1, 'design system', 'design systems', 'system', 'systems', 'storybook', 'component', 'components', 'tokens', 'library', 'style guide'],
-    [2, 'dense', 'data', 'dashboard', 'dashboards', 'table', 'tables', 'complex', 'b2b', 'enterprise', 'heavy', 'charts', 'analytics', 'saas', 'expert', 'experts', 'fintech'],
-    [3, 'result', 'results', 'impact', 'metric', 'metrics', 'outcome', 'outcomes', 'numbers', 'kpi', 'conversion', 'roi', 'success', 'measurable'],
-    [4, 'background', 'education', 'experience', 'career', 'study', 'studied', 'school', 'degree', 'technion', 'years', 'history', 'who are you', 'yourself', 'languages', 'where are you', 'toptal', 'top 3', 'industries', 'based'],
-    [5, 'resume', 'cv', 'pdf', 'download'],
-    [6, 'recommendation', 'recommendations', 'recommend', 'reference', 'references', 'people say', 'colleague', 'colleagues', 'testimonial', 'testimonials', 'reviews', 'work with you'],
-    [7, 'contact', 'email', 'mail', 'hire', 'hiring', 'reach', 'available', 'availability', 'open to', 'dribbble', 'medium', 'call', 'phone', 'linkedin', 'talk', 'meet', 'freelance', 'contract'],
-  ];
-  const PR: (number | string)[][] = [
-    [16, 'iyurek', 'yurek', 'trading', 'wall street'], [17, 'plenum', 'agility', 'agility cms', 'cms'], [18, 'publisher portal', 'insticator', 'portal'],
-    [19, 'simpletire', 'simple tire', 'tire', 'tires'], [20, 'hvac controller', 'controller', 'air curtain', 'air curtains', 'iot', 'hvac'],
-    [21, 'corporate website', 'corporate site', 'corporate', 'website'], [22, 'commenting', 'comments', 'comment', 'commenting system'], [23, 'mai', 'mai social', 'social network'],
-  ];
-  const score = (L: (number | string)[][]) => {
-    let best = -1, sc = 0;
-    L.forEach((r) => { const c = (r.slice(1) as string[]).filter(has).length; if (c > sc) { sc = c; best = r[0] as number; } });
-    return [best, sc];
-  };
-  const [best, sc] = score(K);
-  const [pb, pscore] = score(PR);
-  const about = any(['tell me about', 'about the', 'what is', 'what was', 'walk me through', 'more about', 'show me', 'explain', 'how did you']);
-  if (pb >= 0 && (best < 0 || about || pscore > sc)) return { i: pb };
-  if (best >= 0) return { i: best };
-  if (ws.length <= 3 && any(['hi', 'hello', 'hey', 'yo', 'hiya', 'howdy', 'shalom', 'privet'])) return { i: 10 };
-  return { i: 11 };
-}
+const route = makeRouter(D.answers, Object.keys(D.chips).map(Number));
 
 function parse(a: string) {
   const segs: Seg[] = []; const order: string[] = [];
@@ -177,7 +134,7 @@ function settle(t: Turn) {
     }).join('')}</div>`);
   }
   add(`<div class="tools"><button class="ib copyAns" type="button" aria-label="Copy answer" title="Copy answer">${I('copy', 15)}</button></div>`);
-  const follow = d.f.map((j) => [j, D.chips[String(j)] || 'Tell me about ' + (D.answers[j]?.label ?? '')] as const);
+  const follow = t.follow.map((j) => [j, D.chips[String(j)] || 'Tell me about ' + (D.answers[j]?.label ?? '')] as const);
   add(`<div class="follow rise"><span class="h" id="fh${turns.indexOf(t)}">Ask next</span><div role="group" aria-labelledby="fh${turns.indexOf(t)}">${follow.map(([j, l]) => `<button class="sug" type="button" data-k="${j}">${I('arrowR', 15)}<span>${esc(l)}</span></button>`).join('')}</div></div>`);
   live.textContent = plain(t);
 }
@@ -217,7 +174,7 @@ function activate() {
   $('.newchat').hidden = false;
 }
 
-function ask(i: number, asked?: string, ans?: string) {
+function ask(i: number, asked?: string, ans?: string, follow?: number[]) {
   clear();
   // Freeze anything still running in an earlier turn.
   turns.forEach((x) => {
@@ -229,7 +186,7 @@ function ask(i: number, asked?: string, ans?: string) {
   const el = document.createElement('article'); el.className = 'turn';
   el.innerHTML = `<div class="umsg"></div><div class="amsg"><div class="rlist"></div><p class="ans"></p></div>`;
   $('.umsg', el).textContent = asked || d.q;
-  const t: Turn = { i, asked: asked || d.q, segs, order, phase: d.reads.length ? 'reading' : 'streaming', shown: 0, readStep: 0, el, amsg: $('.amsg', el), ans: $('.ans', el), reads: $('.rlist', el) };
+  const t: Turn = { i, asked: asked || d.q, segs, order, follow: follow ?? d.f, phase: d.reads.length ? 'reading' : 'streaming', shown: 0, readStep: 0, el, amsg: $('.amsg', el), ans: $('.ans', el), reads: $('.rlist', el) };
   turns.push(t);
   const fromEntry = !body.classList.contains('active');
   activate();
@@ -345,7 +302,7 @@ document.addEventListener('submit', (e) => {
   if (busy()) { stop(); return; }
   const inp = f.querySelector<HTMLInputElement>('input')!;
   const raw = inp.value.trim(); if (!raw) { inp.focus(); return; }
-  const r = route(raw); ask(r.i, raw, r.ans);
+  const r = route(raw); ask(r.i, raw, r.ans, r.follow);
 });
 document.addEventListener('input', (e) => { if ((e.target as HTMLElement).closest('[data-ask-form]')) syncComposer(); });
 

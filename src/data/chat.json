@@ -222,7 +222,7 @@
   {
    "label": "Not found",
    "q": "",
-   "a": "That isn’t in anything I’ve written here, so I won’t guess. I can talk about my projects, how I work and my background. For anything else, email me and I’ll answer myself.",
+   "a": "I don’t have anything written about that, so I won’t guess. The closest things I can tell you about are below, or email me and I’ll answer myself.",
    "reads": [
     [
      "Searched",
@@ -482,6 +482,23 @@
     14
    ],
    "panel": "ai"
+  },
+  {
+   "label": "All projects",
+   "q": "What have you worked on?",
+   "a": "Eight case studies, 2020 to 2025. AI products: iYurek [[iyurek]] and MAI Social [[mai-social]]. Design systems and dense SaaS: Plenum [[agility-plenum]], Publisher Portal 2.0 [[insticator-portal]] and the Commenting System [[commenting-system]]. E-commerce: SimpleTire [[simpletire]]. IoT and web for one HVAC manufacturer: the HVAC Controller [[hvac-controller]] and its Corporate Website [[corporate-website]].",
+   "reads": [
+    [
+     "Read",
+     "all 8 case studies",
+     "8 files"
+    ]
+   ],
+   "f": [
+    3,
+    1
+   ],
+   "panel": ""
   }
  ],
  "chips": {
@@ -496,7 +513,8 @@
   "7": "How do I reach you?",
   "13": "How do you work?",
   "14": "What tools do you use?",
-  "15": "How do you do research?"
+  "15": "How do you do research?",
+  "25": "Show me all your projects"
  },
  "works": {
   "iyurek": {
