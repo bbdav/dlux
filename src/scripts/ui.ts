@@ -13,6 +13,13 @@ const EMAIL = ['contact', 'dlux.ca'].join('@');
 export function hydrate(root: ParentNode = document) {
   $$('.em', root).forEach((el) => { el.textContent = EMAIL; });
   $$<HTMLAnchorElement>('a[data-mail]', root).forEach((a) => { a.href = 'mailto:' + EMAIL; });
+  // Say when a link opens a new tab.
+  $$<HTMLAnchorElement>('a[target="_blank"]:not([data-nt])', root).forEach((a) => {
+    a.dataset.nt = '';
+    const l = a.getAttribute('aria-label');
+    if (l) a.setAttribute('aria-label', l + ' (opens in a new tab)');
+    else a.insertAdjacentHTML('beforeend', '<span class="sr"> (opens in a new tab)</span>');
+  });
 }
 
 /* ---------------------------------------------------------------- theme */
@@ -419,15 +426,24 @@ function announce(msg: string) {
 export { announce };
 
 /* ---------------------------------------------------------------- filters */
-function filter(chip: HTMLElement) {
+function filter(chip: HTMLElement, sync = true) {
   const doc = chip.closest('.doc') ?? document;
+  // Pressing the active filter again clears it.
+  if (chip.getAttribute('aria-pressed') === 'true' && chip.dataset.tag !== 'All' && sync) chip = $('.fchip[data-tag="All"]', doc) ?? chip;
   const tag = chip.dataset.tag!;
   $$('.fchip', doc).forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
   let n = 0;
   $$('.wl > li', doc).forEach((li) => {
     const on = tag === 'All' || (li.dataset.tags ?? '').split('|').includes(tag);
+    if (on && li.hidden && !reduce()) { li.classList.remove('rise'); void li.offsetWidth; li.classList.add('rise'); }
     li.hidden = !on; if (on) n++;
   });
+  // Keep the filter in the address so refresh, Back and shared links keep it.
+  if (sync && !chip.closest('#ps') && location.pathname.startsWith('/work')) {
+    const u = new URL(location.href);
+    if (tag === 'All') u.searchParams.delete('tag'); else u.searchParams.set('tag', tag);
+    history.replaceState(history.state, '', u);
+  }
   const st = $('.fstatus', doc);
   if (st) st.textContent = tag === 'All' ? `Showing all ${n} projects` : `Showing ${n} ${n === 1 ? 'project' : 'projects'} tagged ${tag}`;
 }
@@ -513,3 +529,8 @@ document.addEventListener('keydown', (e) => {
 
 syncTheme();
 hydrate();
+{ // Restore a filter from ?tag= on the work page.
+  const tag = new URLSearchParams(location.search).get('tag');
+  const chip = tag && [...document.querySelectorAll<HTMLElement>('.fchip')].find((c) => c.dataset.tag === tag);
+  if (chip) filter(chip, false);
+}

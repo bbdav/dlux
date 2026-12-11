@@ -174,7 +174,7 @@ function settle(t: Turn) {
   if (t.order.length) {
     add(`<div class="cards rise">${t.order.map((slug, j) => {
       const c = D.cases[slug]; const on = pane_key === slug;
-      return `<a class="card" href="${caseUrl(slug)}" data-pane="${slug}" data-on="${on}"><span class="cn">${j + 1}</span><span class="th"><img src="${c.thumb}" alt="" width="64" height="44" loading="lazy" decoding="async"></span><span class="ct"><span class="tt">${esc(c.title)}</span><span class="mt">Case study · ${esc(c.client)}, ${c.year}</span></span><span class="go"><span>${on ? 'Open' : 'Read'}</span>${I('chevR', 15)}</span></a>`;
+      return `<a class="card" href="${caseUrl(slug)}" data-pane="${slug}" data-on="${on}"><span class="cn">${j + 1}</span><span class="th"><img src="${c.thumb}" alt="" width="64" height="44" loading="lazy" decoding="async"></span><span class="ct"><span class="tt">${esc(c.title)}</span><span class="mt">Case study · ${esc(c.client)}, ${c.year}</span></span><span class="go"><span>${on ? 'Close' : 'Read'}</span>${I('chevR', 15)}</span></a>`;
     }).join('')}</div>`);
   }
   add(`<div class="tools"><button class="ib copyAns" type="button" aria-label="Copy answer" title="Copy answer">${I('copy', 15)}</button></div>`);
@@ -296,7 +296,8 @@ function markCurrent() {
   $$('.cite, .card', thread).forEach((a) => {
     const on = a.dataset.pane === pane_key;
     a.dataset.on = String(on);
-    const v = a.querySelector('.go > span'); if (v) v.textContent = on ? 'Open' : 'Read';
+    const v = a.querySelector('.go > span'); if (v) v.textContent = on ? 'Close' : 'Read';
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   });
 }
 
@@ -365,7 +366,8 @@ document.addEventListener('click', (e) => {
     copy(plain(t)).then(() => {
       cp.innerHTML = `<span class="pop" style="display:grid;color:var(--ok)">${I('check', 14)}</span>`;
       cp.setAttribute('aria-label', 'Copied'); cp.title = 'Copied'; announce('Answer copied');
-      setTimeout(() => { cp.innerHTML = I('copy', 15); cp.setAttribute('aria-label', 'Copy answer'); cp.title = 'Copy answer'; }, 1600);
+      clearTimeout(Number(cp.dataset.t));
+      cp.dataset.t = String(setTimeout(() => { cp.innerHTML = I('copy', 15); cp.setAttribute('aria-label', 'Copy answer'); cp.title = 'Copy answer'; }, 1600));
     });
     return;
   }
@@ -397,6 +399,12 @@ document.addEventListener('click', (e) => {
   if (!key) return;
   e.preventDefault();
   const m = $('#menu'); if (m && !m.hidden) $('.menuBtn').click();
+  // A source that is already open closes on a second press; anything else
+  // already showing just takes focus instead of stacking history entries.
+  if (key === pane_key && !pane.hidden) {
+    if (a.matches('.cite, .card')) closePane(); else ps.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    return;
+  }
   openPane(key);
 });
 
