@@ -513,5 +513,5 @@ a.cite{text-decoration:none}
 @media (hover:hover) and (pointer:fine){.lbslot .lbimg{cursor:zoom-in}.lb.zoomed .lbslot .lbimg{cursor:grab}.lb.zoomed .lbslot .lbimg:active{cursor:grabbing}}
 .lb.zoomed .lbn{opacity:.35}
 a,button,summary,label{-webkit-tap-highlight-color:transparent}
-.doc dd a{display:inline-block;padding:4px 0}
+.doc dd a{display:inline-block;padding:4px 0;margin:-4px 0}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
