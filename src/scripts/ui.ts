@@ -570,6 +570,9 @@ hydrate();
   const pg = document.querySelector<HTMLElement>('body.page > .pg');
   if (pg) {
     const inner = () => getComputedStyle(pg).overflowY === 'auto';
+    // A scrolling region must be reachable by keyboard (Tab, then arrows).
+    const sync = () => { if (inner()) pg.tabIndex = 0; else pg.removeAttribute('tabindex'); };
+    sync(); matchMedia('(min-width: 900px)').addEventListener('change', sync);
     addEventListener('keydown', (e) => {
       const a = document.activeElement;
       if (!inner() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || (a && a !== document.body)) return;
