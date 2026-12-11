@@ -486,7 +486,6 @@ a.wr{color:inherit;text-decoration:none}
  .app.page .top{padding:0 6px 0 14px}
 }
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .follow > div{display:flex;flex-direction:column}
 .rsrc{display:flex;flex-direction:column;gap:var(--s2)}
 .rsrc .rlist{padding-bottom:var(--s1)}
@@ -495,3 +494,10 @@ a.cite{text-decoration:none}
 .doc > .back{margin-left:calc(max(0px,(100% - var(--measure)) / 2) - 8px)!important;margin-right:0!important}
 .doc .rules p{margin:0;font-size:15px;line-height:1.6}
 .doc .mlist p,.doc .rrow p{margin-bottom:0}
+/* Centre (desktop) or bottom-align (mobile) the entry with auto margins, not
+   justify-content: when the content is taller than the screen, flex-end/center
+   push the overflow above the top edge and the page opens scrolled down. */
+.entry{justify-content:flex-start}
+.entry .in{margin-top:auto;margin-bottom:auto}
+@media (max-width: 899px){.entry{justify-content:flex-start}.entry .in{margin-bottom:0}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
