@@ -706,6 +706,14 @@ html:has(body.page){scrollbar-gutter:stable}
 .wl.tiles .wr:hover img{transform:scale(1.02)}
 @media (max-width: 899px){
  .vbtn{width:30px;padding:0;justify-content:center}.vbtn span{display:none}
+ /* filters: one swipeable row that bleeds to the screen edge and fades out
+    before the switcher, instead of five wrapped rows */
+ .wbar{align-items:center;gap:8px}
+ .wbar .filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:20px;
+  margin:-8px 0 -10px -20px;padding:8px 16px 10px 20px;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 28px),transparent)}
+ .wbar .filters::-webkit-scrollbar{display:none}
+ .fchip{flex:none}
  .wl.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
  .wl.tiles .wr .wt{padding:10px 6px 0}
  .wl.tiles .wr .cn,.wl.tiles .wr .yr{padding:8px 6px 2px}

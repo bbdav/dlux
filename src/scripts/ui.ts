@@ -478,6 +478,12 @@ function filter(chip: HTMLElement, sync = true) {
     if (tag === 'All') u.searchParams.delete('tag'); else u.searchParams.set('tag', tag);
     history.replaceState(history.state, '', u);
   }
+  // On the one-row phone rail, bring the chosen chip into view.
+  const rail = chip.parentElement;
+  if (rail && rail.scrollWidth > rail.clientWidth + 1) {
+    const r = chip.getBoundingClientRect(), rr = rail.getBoundingClientRect();
+    if (r.left < rr.left + 20 || r.right > rr.right - 28) rail.scrollBy({ left: r.left - rr.left - (rr.width - r.width) / 2, behavior: sync && !reduce() ? 'smooth' : 'auto' });
+  }
   const st = $('.fstatus', doc);
   if (st) st.textContent = tag === 'All' ? `Showing all ${n} projects` : `Showing ${n} ${n === 1 ? 'project' : 'projects'} tagged ${tag}`;
 }
