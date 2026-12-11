@@ -499,6 +499,74 @@
     1
    ],
    "panel": ""
+  },
+  {
+   "label": "Leadership",
+   "q": "Have you managed people?",
+   "a": "Not in my full-time roles. There I lead through the work itself: design systems, research and documentation the rest of the team builds on. On freelance projects I have managed people directly.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    13,
+    1
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Location",
+   "q": "Are you open to relocating?",
+   "a": "I’m not relocating for work. I’m based in Bradford, in the Greater Toronto Area, on Eastern Time.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    4,
+    0
+   ],
+   "panel": "contact"
+  },
+  {
+   "label": "Accessibility",
+   "q": "How do you approach accessibility?",
+   "a": "Accessibility is a must, not a final check. I build it in at the design-system level, into each component, so every screen made from those components starts out accessible.",
+   "reads": [
+    [
+     "Searched",
+     "my writing",
+     "—"
+    ]
+   ],
+   "f": [
+    1,
+    13
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Branding",
+   "q": "Do you do branding and logos?",
+   "a": "Some. I design branding and logos for new startups, alongside my product work. None of it is written up as a case study here, so email me if you’d like to see examples.",
+   "reads": [
+    [
+     "Searched",
+     "my writing",
+     "—"
+    ]
+   ],
+   "f": [
+    25,
+    14
+   ],
+   "panel": "contact"
   }
  ],
  "chips": {
@@ -514,7 +582,11 @@
   "13": "How do you work?",
   "14": "What tools do you use?",
   "15": "How do you do research?",
-  "25": "Show me all your projects"
+  "25": "Show me all your projects",
+  "26": "Have you managed people?",
+  "27": "Are you open to relocating?",
+  "28": "How do you approach accessibility?",
+  "29": "Do you do branding and logos?"
  },
  "works": {
   "iyurek": {
