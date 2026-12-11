@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
 import { getWork, metaOf } from '../../lib/work';
 const all = await getWork();
 const TAGS = ['All', 'Design systems', 'AI products', 'SaaS', 'Research', 'Mobile', 'Web', 'IoT', 'E-commerce'];
@@ -13,10 +14,16 @@ const count = (t: string) => (t === 'All' ? rows.length : rows.filter((r) => r.m
       <div class="eyebrow">Work</div>
       <h1>Eight projects, 2020 to 2025.</h1>
       <p class="lead">Design systems, AI products, dense SaaS dashboards, IoT and mobile. Filter by kind, or ask the chat about any of them.</p>
-      <div class="filters" role="group" aria-label="Filter projects">
-        {TAGS.map((t, i) => (
-          <button class="fchip" type="button" data-tag={t} aria-pressed={i === 0 ? 'true' : 'false'}>{t}<span>{count(t)}</span></button>
-        ))}
+      <div class="wbar">
+        <div class="filters" role="group" aria-label="Filter projects">
+          {TAGS.map((t, i) => (
+            <button class="fchip" type="button" data-tag={t} aria-pressed={i === 0 ? 'true' : 'false'}>{t}<span>{count(t)}</span></button>
+          ))}
+        </div>
+        <div class="vsw" role="group" aria-label="View">
+          <button class="vbtn" type="button" data-view="list" aria-pressed="true" title="List view"><Icon name="list" size={15} /><span>List</span></button>
+          <button class="vbtn" type="button" data-view="tiles" aria-pressed="false" title="Tile view"><Icon name="grid" size={15} /><span>Tiles</span></button>
+        </div>
       </div>
       <p class="sr fstatus" aria-live="polite"></p>
       <ul class="wl" role="list">
@@ -24,13 +31,15 @@ const count = (t: string) => (t === 'All' ? rows.length : rows.filter((r) => r.m
           <li data-tags={m.tags.join('|')}>
             <a class="wr" href={`/work/${e.id}/`}>
               <span class="cn">{String(m.n).padStart(2, '0')}</span>
-              <Image src={e.data.cover} alt="" width={176} height={120} fit="cover" format="webp" loading="lazy" decoding="async" />
+              <Image class="th" src={e.data.cover} alt="" width={176} height={120} fit="cover" format="webp" loading="lazy" decoding="async" />
+              <Image class="tc" src={e.data.cover} alt="" width={720} height={450} widths={[360, 540, 720]} sizes="(min-width: 900px) 340px, calc(100vw - 40px)" fit="cover" format="webp" loading="lazy" decoding="async" />
               <span class="wt"><b>{m.title}</b><small>{m.medium} · {m.client}</small></span>
               <span class="yr">{m.year}</span>
             </a>
           </li>
         ))}
       </ul>
+      <script is:inline>try{if(localStorage.getItem('workView')==='tiles'){var l=document.currentScript.previousElementSibling;l.classList.add('tiles');document.querySelectorAll('.vbtn').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.view==='tiles'))})}}catch(e){}</script>
     </div>
   </main>
 </Site>

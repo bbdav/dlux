@@ -13,6 +13,13 @@ const EMAIL = ['contact', 'dlux.ca'].join('@');
 export function hydrate(root: ParentNode = document) {
   $$('.em', root).forEach((el) => { el.textContent = EMAIL; });
   $$<HTMLAnchorElement>('a[data-mail]', root).forEach((a) => { a.href = 'mailto:' + EMAIL; });
+  // Saved list/tiles choice (the page itself sets it inline before paint).
+  try {
+    if (localStorage.getItem('workView') === 'tiles' && root !== document) {
+      $$('.wl', root).forEach((l) => l.classList.add('tiles'));
+      $$('.vbtn', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === 'tiles')));
+    }
+  } catch { /* private mode */ }
   // Say when a link opens a new tab.
   $$<HTMLAnchorElement>('a[target="_blank"]:not([data-nt])', root).forEach((a) => {
     a.dataset.nt = '';
@@ -426,6 +433,27 @@ function announce(msg: string) {
 export { announce };
 
 /* ---------------------------------------------------------------- filters */
+/** Run `fn` in a view transition where each list row is tracked on its own:
+    rows that stay glide (and resize) into place, the others fade. */
+function morph(lis: HTMLElement[], fn: () => void) {
+  lis.forEach((li, k) => { li.style.setProperty('view-transition-name', 'wr' + k); li.style.setProperty('view-transition-class', 'wr'); });
+  const t = document.startViewTransition(fn);
+  t.finished.finally(() => lis.forEach((li) => { li.style.removeProperty('view-transition-name'); li.style.removeProperty('view-transition-class'); }));
+}
+
+/* List or tiles for the work list; remembered per browser. */
+function setView(btn: HTMLElement) {
+  const doc = btn.closest('.doc') ?? document;
+  const view = btn.dataset.view!; const wl = $('.wl', doc); if (!wl) return;
+  if (btn.getAttribute('aria-pressed') === 'true') return;
+  try { localStorage.setItem('workView', view); } catch { /* private mode */ }
+  const apply = () => {
+    wl.classList.toggle('tiles', view === 'tiles');
+    $$('.vbtn', doc).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  };
+  if (!reduce() && 'startViewTransition' in document) morph($$('.wl > li', doc).filter((li) => !li.hidden), apply); else apply();
+}
+
 function filter(chip: HTMLElement, sync = true) {
   const doc = chip.closest('.doc') ?? document;
   // Pressing the active filter again clears it.
@@ -443,12 +471,7 @@ function filter(chip: HTMLElement, sync = true) {
       li.hidden = !on; if (on) n++;
     });
   };
-  if (vt) {
-    // Rows that stay glide to their new place; the others fade out or in.
-    lis.forEach((li, k) => { li.style.setProperty('view-transition-name', 'wr' + k); li.style.setProperty('view-transition-class', 'wr'); });
-    const t = document.startViewTransition(apply);
-    t.finished.finally(() => lis.forEach((li) => { li.style.removeProperty('view-transition-name'); li.style.removeProperty('view-transition-class'); }));
-  } else apply();
+  if (vt) morph(lis, apply); else apply();
   // Keep the filter in the address so refresh, Back and shared links keep it.
   if (sync && !chip.closest('#ps') && location.pathname.startsWith('/work')) {
     const u = new URL(location.href);
@@ -499,7 +522,9 @@ document.addEventListener('click', (e) => {
     return;
   }
   const fc = el.closest<HTMLElement>('.fchip');
-  if (fc) filter(fc);
+  if (fc) { filter(fc); return; }
+  const vb = el.closest<HTMLElement>('.vbtn');
+  if (vb) setView(vb);
 });
 
 document.addEventListener('pointerdown', (e) => {
