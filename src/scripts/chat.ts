@@ -405,7 +405,7 @@ document.addEventListener('submit', (e) => {
 // The placeholder cycles through real questions and a few classic client requests.
 // Tab, in an empty field, takes whichever one is showing.
 const PRESETS = [
-  'What was hard about iYurek?', 'Make the logo bigger', 'How do you make dense dashboards readable?',
+  'What did you design for iYurek?', 'Make the logo bigger', 'How do you make dense dashboards readable?',
   'How was this chat built?', 'Can you make it pop?', 'What’s your biggest measurable win?',
   'Have you led a team?', 'Add more white space', 'What did you change at SimpleTire?',
   'Do you write code?', 'Use Comic Sans', 'How do you make products accessible?',

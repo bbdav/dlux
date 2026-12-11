@@ -651,6 +651,44 @@
    ],
    "panel": "",
    "fx": "comic"
+  },
+  {
+   "label": "Code",
+   "q": "Do you write code?",
+   "a": "Yes, when it helps. I come from front-end, back to my years at Tecsys, so I write HTML and CSS when a fix is faster in code than in a ticket, inspect builds against the design, and run design QA before release. For prototypes I work in real code with Claude Code and Cursor, so handoff is a conversation rather than a guess.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ],
+    [
+     "Read",
+     "about page",
+     "25 skills"
+    ]
+   ],
+   "f": [
+    1,
+    13,
+    28
+   ],
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
+  },
+  {
+   "label": "This chat",
+   "q": "How does this chat work?",
+   "a": "No AI behind it, on purpose. Every answer is one I wrote, grounded in my case studies, résumé and references. Your question is matched to the closest answer by phrase and keyword matching that tolerates typos, so it can’t invent anything about me. When nothing fits, it says so and suggests what it can answer. I designed and built the site with Claude Code.",
+   "reads": [],
+   "f": [
+    24,
+    25,
+    7
+   ],
+   "panel": ""
   }
  ],
  "chips": {
