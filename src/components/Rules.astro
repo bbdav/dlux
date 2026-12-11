@@ -1,0 +1,7 @@
+---
+interface Props { items: string[][] }
+const { items } = Astro.props;
+---
+<ol class="rules">
+  {items.map(([h, t], k) => (<li><span class="k num" aria-hidden="true">0{k + 1}</span><b>{h}</b><p>{t}</p></li>))}
+</ol>

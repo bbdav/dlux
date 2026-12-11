@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+import p from '../data/profile.json';
+---
+<div class="box cbox">
+  <div class="file">
+    <span class="fi"><Icon name="mail" size={18} /></span>
+    <span class="ft"><b class="em">contact [at] dlux.ca</b><small>Replies within a day or two</small></span>
+    <button class="cpy" type="button" data-copy-email data-on="false" aria-label="Copy email address" title="Copy email address">
+      <span class="c0"><Icon name="copy" /></span><span class="c1"><Icon name="check" /></span>
+    </button>
+  </div>
+  <div class="cact">
+    <a class="btn" href="/contact/" data-mail><Icon name="mail" size={15} />Email me</a>
+    <a class="btn2" href={p.LINKEDIN} target="_blank" rel="noopener"><Icon name="li" size={15} />LinkedIn</a>
+  </div>
+</div>

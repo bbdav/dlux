@@ -1,21 +1,72 @@
 ---
 import { render } from 'astro:content';
-import { getWork, getNextProject } from '../../lib/work';
-import CaseStudyLayout from '../../layouts/CaseStudyLayout.astro';
+import { Image, getImage } from 'astro:assets';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import zm from '../../data/zoom.svg?raw';
+import { getWork, metaOf, leadOf } from '../../lib/work';
 
 export async function getStaticPaths() {
-  const entries = await getWork();
-  return entries.map((entry) => ({
+  const all = await getWork();
+  return all.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry },
+    props: { entry, prev: all[i - 1] ?? null, next: all[(i + 1) % all.length] },
   }));
 }
-
-const { entry } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
-const next = await getNextProject(entry.id);
+const m = metaOf(entry.id);
+const d = entry.data;
+const hero = d.hero ?? d.cover;
+const heroAlt = d.heroAlt ?? d.coverAlt;
+const lead = leadOf(entry);
+const heroSizes = '(min-width: 1100px) 1000px, calc(100vw - 40px)';
+const heroImg = await getImage({ src: hero, widths: [480, 800, 1200, 1600], sizes: heroSizes, format: 'webp' });
+const full = await getImage({ src: hero, width: Math.min(2400, hero.width), format: 'webp' });
+const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
-
-<CaseStudyLayout entry={entry} next={next}>
-  <Content />
-</CaseStudyLayout>
+<Site
+  title={`${m.title} case study`}
+  description={d.summary}
+  image={og.src}
+  article
+  current="work"
+  preloadImage={{ href: heroImg.src, srcset: heroImg.srcSet.attribute, sizes: heroSizes }}
+>
+  <main id="main" class="pg">
+    <article class="doc" data-slug={entry.id} data-title={m.title}>
+      <a class="back" href="/work/"><Icon name="chevL" />All work</a>
+      <div class="eyebrow num"><span>{String(m.n).padStart(2, '0')}</span><span aria-hidden="true">·</span><span>{m.client}, {m.year}</span></div>
+      <h1>{m.h1}</h1>
+      <p class="lead">{lead}</p>
+      <figure class="hero">
+        <button class="zm" type="button" data-full={full.src} aria-label={`Enlarge image: ${heroAlt}`}>
+          <Image src={hero} alt={heroAlt} widths={[480, 800, 1200, 1600]} sizes={heroSizes} format="webp" loading="eager" fetchpriority="high" />
+          <span class="zi" set:html={zm} />
+        </button>
+      </figure>
+      <dl class="meta">
+        <div><dt>Project</dt><dd>{m.title}</dd></div>
+        <div><dt>Role</dt><dd>{m.role}</dd></div>
+        <div><dt>Year</dt><dd class="num">{m.year}</dd></div>
+        <div class="wide"><dt>Services</dt><dd>{m.services}</dd></div>
+        {m.research && <div class="wide"><dt>Research</dt><dd>{m.research}</dd></div>}
+      </dl>
+      <div class="prose">
+        <Content />
+      </div>
+      <div class="askrow">
+        <span>Questions about {m.title}? Ask in the chat.</span>
+        <a class="btn" href={`/?ask=${entry.id}`} data-ask={entry.id}>Ask about this project</a>
+      </div>
+      <nav class="dnav" aria-label="More work">
+        {prev ? (
+          <a class="dn" href={`/work/${prev.id}/`}><small>Previous</small><b>{metaOf(prev.id).title}</b></a>
+        ) : (
+          <a class="dn" href="/work/"><small>Back to</small><b>All work</b></a>
+        )}
+        <a class="dn nx" href={`/work/${next.id}/`}><small>Next</small><b>{metaOf(next.id).title}</b></a>
+      </nav>
+    </article>
+  </main>
+</Site>

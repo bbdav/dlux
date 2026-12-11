@@ -1,0 +1,644 @@
+{
+ "order": [
+  "iyurek",
+  "agility-plenum",
+  "insticator-portal",
+  "simpletire",
+  "hvac-controller",
+  "corporate-website",
+  "commenting-system",
+  "mai-social"
+ ],
+ "answers": [
+  {
+   "label": "Working on now",
+   "q": "What are you working on right now?",
+   "a": "Since May 2025 I’m a senior product designer at OEC, on their Collision Repair suite. On the side I designed iYurek [[iyurek]], an AI-powered market-intelligence platform I carried from desktop dashboards to the phone. Before OEC I worked on tables and filtering for ZoomInfo Workflows, and before that I spent two years at Agility CMS building Plenum [[agility-plenum]].",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ],
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ]
+   ],
+   "f": [
+    1,
+    2
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Design systems",
+   "q": "Have you built design systems?",
+   "a": "Yes, six of them, across different product surfaces. Plenum [[agility-plenum]] is the biggest: the design system I built at Agility CMS, documented in Storybook and grown through a real feedback loop with the people using the CMS. Publisher Portal 2.0 [[insticator-portal]] shipped on a reusable component library. On iYurek [[iyurek]] I restructured sprawling design files so components and states were findable again. For one HVAC manufacturer, a documented style guide sat behind the corporate site [[corporate-website]] and the controller apps [[hvac-controller]]. Before all of these, I built and maintained the design system for a supply-chain product line at Tecsys.",
+   "reads": [
+    [
+     "Read",
+     "agility-plenum.mdx",
+     "860 words"
+    ],
+    [
+     "Read",
+     "insticator-portal.mdx",
+     "390 words"
+    ],
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ],
+    [
+     "Read",
+     "corporate-website.mdx",
+     "400 words"
+    ],
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    2,
+    15
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Dense screens",
+   "q": "How do you handle dense, data-heavy screens?",
+   "a": "I sequence instead of cutting. On iYurek [[iyurek]], each indicator answers its one question first and keeps the evidence a tap away. Nothing was removed, it was sequenced. On Insticator’s Publisher Portal [[insticator-portal]], I turned a fragmented analytics portal into a revenue dashboard where the numbers that matter are one glance away. The job is to let experts move fast without reading the interface.",
+   "reads": [
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ],
+    [
+     "Read",
+     "insticator-portal.mdx",
+     "390 words"
+    ]
+   ],
+   "f": [
+    3,
+    1
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Results",
+   "q": "Show me measurable results",
+   "a": "Three I can point to. The redesigned SimpleTire flow [[simpletire]] lifted user engagement by 20 percent, per the Toptal case study. The HVAC manufacturer’s website [[corporate-website]] was rebuilt around product discovery and quote requests, and its bounce rate dropped. And MAI Social [[mai-social]], where I was lead product designer, went on to secure investor funding.",
+   "reads": [
+    [
+     "Read",
+     "simpletire.mdx",
+     "420 words"
+    ],
+    [
+     "Read",
+     "corporate-website.mdx",
+     "400 words"
+    ],
+    [
+     "Read",
+     "mai-social.mdx",
+     "330 words"
+    ]
+   ],
+   "f": [
+    15,
+    7
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Background",
+   "q": "What’s your background?",
+   "a": "I’m a senior product designer with more than twenty years in, across seven industries, based in Bradford in the Greater Toronto Area. I studied HCI engineering at the Technion. Toptal screened me into the top 3 percent of its design network, and I take contract work there selectively. These days AI is part of how I work: Claude Design and the Figma agent for ideation, Claude Code and Cursor for building. I work in English, Hebrew and Russian.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ],
+    [
+     "Read",
+     "about page",
+     ""
+    ]
+   ],
+   "f": [
+    5,
+    6
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Résumé",
+   "q": "Can I see your résumé?",
+   "a": "Here’s the short version: nine companies since 2012, from Tecsys to OEC. Open it for the full list with what I did at each, or download the PDF for a hiring file.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    7,
+    6
+   ],
+   "panel": "resume"
+  },
+  {
+   "label": "References",
+   "q": "What do people say about working with you?",
+   "a": "Their words, not mine. Three of the six recommendations on my LinkedIn:",
+   "reads": [
+    [
+     "Read",
+     "recommendations",
+     "6 entries"
+    ]
+   ],
+   "f": [
+    7,
+    1
+   ],
+   "panel": "quotes"
+  },
+  {
+   "label": "Contact",
+   "q": "How do I reach you?",
+   "a": "Email is fastest. I’m available now for senior product design roles, and I take select Toptal contract work. A line about the product and the team is plenty to start.",
+   "reads": [],
+   "f": [
+    5,
+    1
+   ],
+   "panel": "contact"
+  },
+  {
+   "label": "Age",
+   "q": "How old are you?",
+   "a": "",
+   "reads": [],
+   "f": [
+    4,
+    0
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Rude",
+   "q": "",
+   "a": "",
+   "reads": [],
+   "f": [
+    3,
+    2
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Hello",
+   "q": "Hi",
+   "a": "Hi. I’m David, or at least the part of me that has read all my own case studies. Ask about a project, how I work, or how to reach me.",
+   "reads": [],
+   "f": [
+    0,
+    1,
+    7
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Not found",
+   "q": "",
+   "a": "That isn’t in anything I’ve written here, so I won’t guess. I can talk about my projects, how I work and my background. For anything else, email me and I’ll answer myself.",
+   "reads": [
+    [
+     "Searched",
+     "case studies, résumé, references",
+     ""
+    ]
+   ],
+   "f": [
+    0,
+    1,
+    7
+   ],
+   "panel": "contact"
+  },
+  {
+   "label": "Rates",
+   "q": "",
+   "a": "Rates and salary depend on the role, so I’d rather talk about it directly than put a number on a website. Email is the fastest way.",
+   "reads": [
+    [
+     "Searched",
+     "case studies, résumé",
+     ""
+    ]
+   ],
+   "f": [
+    7,
+    4
+   ],
+   "panel": "contact"
+  },
+  {
+   "label": "How I work",
+   "q": "How do you work?",
+   "a": "Four rules I keep, with research underneath all of them: I don’t design for people I haven’t listened to.",
+   "reads": [
+    [
+     "Read",
+     "about page",
+     "4 principles"
+    ]
+   ],
+   "f": [
+    15,
+    24
+   ],
+   "panel": "beliefs"
+  },
+  {
+   "label": "Skills",
+   "q": "What skills and tools do you bring?",
+   "a": "Product design and design systems, mostly for B2B SaaS, enterprise, headless CMS, IoT and mobile. I ideate with Claude Design and the Figma agent, and write code with Claude Code and Cursor, so handoff is a conversation rather than a guess.",
+   "reads": [
+    [
+     "Read",
+     "about page",
+     "25 skills"
+    ]
+   ],
+   "f": [
+    24,
+    1
+   ],
+   "panel": "skills"
+  },
+  {
+   "label": "Research",
+   "q": "How do you do research?",
+   "a": "Research is where my decisions come from, even when a project skips discovery. At Agility CMS [[agility-plenum]] I ran a continuous loop of interviews, usability tests, surveys and analytics, and it reshaped the dashboard, the content workflows and search. For SimpleTire [[simpletire]], interviews and analytics found where people dropped off, then usability and A/B tests on prototypes lifted engagement about 20 percent. For the HVAC manufacturer [[hvac-controller]] [[corporate-website]], think-aloud sessions, surveys, personas and a customer journey map pointed straight at what to fix.",
+   "reads": [
+    [
+     "Read",
+     "agility-plenum.mdx",
+     "860 words"
+    ],
+    [
+     "Read",
+     "simpletire.mdx",
+     "420 words"
+    ],
+    [
+     "Read",
+     "hvac-controller.mdx",
+     "360 words"
+    ],
+    [
+     "Read",
+     "corporate-website.mdx",
+     "400 words"
+    ]
+   ],
+   "f": [
+    3,
+    13
+   ],
+   "panel": ""
+  },
+  {
+   "label": "iYurek",
+   "q": "Tell me about iYurek",
+   "a": "iYurek [[iyurek]], for Wall Street Business Academy, 2025. A dense market-intelligence platform, translated from desktop dashboards into a phone experience that leads with the signal. Reshaped a dense fintech platform for mobile, untangled its design files, and smoothed onboarding.",
+   "reads": [
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Plenum",
+   "q": "Tell me about Plenum",
+   "a": "Plenum [[agility-plenum]], for Agility CMS, 2022. Rebuilt a headless CMS around a new design system, Plenum, and a real feedback loop with the people using it. Built the Plenum design system and a feedback-driven process that made a sprawling headless CMS feel coherent.",
+   "reads": [
+    [
+     "Read",
+     "agility-plenum.mdx",
+     "860 words"
+    ]
+   ],
+   "f": [
+    15,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Publisher Portal 2.0",
+   "q": "Tell me about Publisher Portal 2.0",
+   "a": "Publisher Portal 2.0 [[insticator-portal]], for Insticator, 2021. A fragmented analytics portal, reorganised into a revenue dashboard where the numbers that matter are one glance away. Reorganised a fragmented analytics portal into a clear, navigable revenue dashboard.",
+   "reads": [
+    [
+     "Read",
+     "insticator-portal.mdx",
+     "390 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "SimpleTire",
+   "q": "Tell me about SimpleTire",
+   "a": "SimpleTire [[simpletire]], for SimpleTire, via Toptal, 2023. A high-volume tire-buying flow with less friction. User engagement up 20 percent, per the Toptal case study. Redesigned the tire buying flow and lifted user engagement by 20% (per Toptal case study).",
+   "reads": [
+    [
+     "Read",
+     "simpletire.mdx",
+     "420 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "HVAC Controller",
+   "q": "Tell me about HVAC Controller",
+   "a": "HVAC Controller [[hvac-controller]], for Industrial HVAC manufacturer, 2020. First-of-its-kind apps to control commercial air-curtain units from anywhere. Shipped multi-platform IoT control for commercial HVAC and cut post-launch bounce rate.",
+   "reads": [
+    [
+     "Read",
+     "hvac-controller.mdx",
+     "360 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Corporate Website",
+   "q": "Tell me about Corporate Website",
+   "a": "Corporate Website [[corporate-website]], for Industrial HVAC manufacturer, 2020. Rebuilt around product discovery and quote requests, which cut the bounce rate. Streamlined an HVAC manufacturer's site around product discovery and quotes, cutting bounce rate.",
+   "reads": [
+    [
+     "Read",
+     "corporate-website.mdx",
+     "400 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Commenting System",
+   "q": "Tell me about Commenting System",
+   "a": "Commenting System [[commenting-system]], for Insticator, 2021. A commenting unit rebuilt around clearer metrics, cleaner reactions and signups. Rebuilt a commenting engagement unit around clearer metrics, cleaner reactions, and signups.",
+   "reads": [
+    [
+     "Read",
+     "commenting-system.mdx",
+     "420 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "MAI Social",
+   "q": "Tell me about MAI Social",
+   "a": "MAI Social [[mai-social]], for MAI Social, 2020. Feed, Circles, messaging and AI chat for a social network that went on to secure investor funding. Designed the core of an AI-powered social platform that went on to secure investor funding.",
+   "reads": [
+    [
+     "Read",
+     "mai-social.mdx",
+     "330 words"
+    ]
+   ],
+   "f": [
+    1,
+    3
+   ],
+   "panel": ""
+  },
+  {
+   "label": "AI in my work",
+   "q": "How do you use AI in your work?",
+   "a": "Two ways: I design AI products, and I build with AI every day. iYurek [[iyurek]] is an AI-powered trading-intelligence platform, and for MAI Social [[mai-social]] I designed the MAI AI chat, one assistant you can type or talk to. In my own process, I ideate with Claude Design and the Figma agent to explore directions fast, then prototype in real code with Claude Code and Cursor.",
+   "reads": [
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ],
+    [
+     "Read",
+     "mai-social.mdx",
+     "330 words"
+    ],
+    [
+     "Read",
+     "about page",
+     "AI tools"
+    ]
+   ],
+   "f": [
+    16,
+    14
+   ],
+   "panel": "ai"
+  }
+ ],
+ "chips": {
+  "24": "How do you use AI in your work?",
+  "0": "What are you working on?",
+  "1": "Have you built design systems?",
+  "2": "How do you handle dense screens?",
+  "3": "Show me measurable results",
+  "4": "What’s your background?",
+  "5": "Can I see your résumé?",
+  "6": "What do colleagues say?",
+  "7": "How do I reach you?",
+  "13": "How do you work?",
+  "14": "What tools do you use?",
+  "15": "How do you do research?"
+ },
+ "works": {
+  "iyurek": {
+   "n": 1,
+   "title": "iYurek",
+   "client": "Wall Street Business Academy",
+   "year": "2025",
+   "medium": "Desktop to mobile, onboarding",
+   "role": "UI/UX Designer",
+   "services": "UI/UX design, Responsive design, Desktop-to-mobile translation, Design file restructure, Onboarding",
+   "research": "",
+   "h1": "A dense AI trading platform, carried to the phone without losing its depth.",
+   "tags": [
+    "Design systems",
+    "AI products",
+    "SaaS",
+    "Mobile"
+   ]
+  },
+  "agility-plenum": {
+   "n": 2,
+   "title": "Plenum",
+   "client": "Agility CMS",
+   "year": "2022",
+   "medium": "Design system, CMS redesign",
+   "role": "Product Designer",
+   "services": "UI/UX redesign, Design system (Plenum), Design research, Storybook",
+   "research": "Interviews, usability tests, surveys, analytics, success metrics",
+   "h1": "Rebuilt a headless CMS around a new design system, Plenum, and a real feedback loop.",
+   "tags": [
+    "Design systems",
+    "SaaS",
+    "Research"
+   ]
+  },
+  "insticator-portal": {
+   "n": 3,
+   "title": "Publisher Portal 2.0",
+   "client": "Insticator",
+   "year": "2021",
+   "medium": "Revenue dashboard",
+   "role": "UX Designer",
+   "services": "UX design, Information architecture, Data visualization, Component library",
+   "research": "Competitor analysis, testing with internal and external teams, team interviews",
+   "h1": "Rebuilt a publisher revenue dashboard so the numbers that matter are one glance away.",
+   "tags": [
+    "Design systems",
+    "SaaS",
+    "Research"
+   ]
+  },
+  "simpletire": {
+   "n": 4,
+   "title": "SimpleTire",
+   "client": "SimpleTire, via Toptal",
+   "year": "2023",
+   "medium": "Tire-buying flow",
+   "role": "Product Designer",
+   "services": "Product design, E-commerce UX, Prototyping, Conversion design",
+   "research": "Interviews, surveys, analytics, usability tests, A/B tests",
+   "h1": "Reworked a high-volume tire-buying flow to cut friction and lift conversion.",
+   "tags": [
+    "E-commerce",
+    "Web",
+    "Research"
+   ]
+  },
+  "hvac-controller": {
+   "n": 5,
+   "title": "HVAC Controller",
+   "client": "Industrial HVAC manufacturer",
+   "year": "2020",
+   "medium": "IoT control apps",
+   "role": "Product Designer",
+   "services": "Product design, IoT / on-device UX, User research, Prototyping",
+   "research": "Surveys, interviews, market review, personas, technology map",
+   "h1": "Designed first-of-its-kind IoT apps to control commercial air-curtain units from anywhere.",
+   "tags": [
+    "Design systems",
+    "IoT",
+    "Mobile",
+    "Research"
+   ]
+  },
+  "corporate-website": {
+   "n": 6,
+   "title": "Corporate Website",
+   "client": "Industrial HVAC manufacturer",
+   "year": "2020",
+   "medium": "Product discovery, quotes",
+   "role": "UX Designer",
+   "services": "User research, Journey mapping, Information architecture, Prototyping, Style guide",
+   "research": "Stakeholder interviews, think-aloud sessions, proto-personas, journey map",
+   "h1": "Rebuilt an industrial manufacturer's site around product discovery and quote requests.",
+   "tags": [
+    "Design systems",
+    "Web",
+    "Research"
+   ]
+  },
+  "commenting-system": {
+   "n": 7,
+   "title": "Commenting System",
+   "client": "Insticator",
+   "year": "2021",
+   "medium": "Engagement unit",
+   "role": "Product Designer",
+   "services": "Product design, Interaction states, Design handoff",
+   "research": "Analysis of the existing unit and its metrics",
+   "h1": "Redesigned a commenting engagement unit with new metrics and reactions to drive signups.",
+   "tags": [
+    "SaaS"
+   ]
+  },
+  "mai-social": {
+   "n": 8,
+   "title": "MAI Social",
+   "client": "MAI Social",
+   "year": "2020",
+   "medium": "iOS social network",
+   "role": "Lead Product Designer",
+   "services": "Product design, iOS, Prototyping, AI interaction",
+   "research": "",
+   "h1": "Designed the feed, profile, Circles, messaging and AI chat for an AI-powered social network.",
+   "tags": [
+    "Mobile",
+    "AI products"
+   ]
+  }
+ },
+ "sugs": [
+  1,
+  15,
+  3,
+  7,
+  24,
+  0,
+  13,
+  6
+ ],
+ "quips": {
+  "age": [],
+  "rude": []
+ }
+}

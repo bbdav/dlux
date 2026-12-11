@@ -1,76 +1,36 @@
 ---
 import { SITE } from '../consts';
-import '../styles/global.css';
-
+import '../styles/site.css';
 interface Props {
   title?: string;
   description?: string;
-  /** Path or imported image for OG/Twitter card. */
+  /** Path for OG/Twitter card image. */
   image?: string;
   /** Marks the page as an article for OG (case studies). */
   article?: boolean;
+  /** Preload the LCP image (case study hero). */
+  preloadImage?: { href: string; srcset?: string; sizes?: string };
 }
-
-const {
-  title,
-  description = SITE.description,
-  image = SITE.ogImage,
-  article = false,
-} = Astro.props;
-
+const { title, description = SITE.description, image = SITE.ogImage, article = false, preloadImage } = Astro.props;
 const pageTitle = SITE.titleTemplate(title);
 const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.domain).href;
 const ogImage = new URL(image, Astro.site ?? SITE.domain).href;
 ---
-
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="generator" content={Astro.generator} />
-
-<!-- Set theme before first paint to avoid a flash. Defaults to dark. -->
-<script is:inline>
-  (() => {
-    try {
-      const t = localStorage.getItem('theme');
-      document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
-    } catch {
-      document.documentElement.dataset.theme = 'dark';
-    }
-  })();
-</script>
-
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={SITE.author} />
 <link rel="canonical" href={canonical} />
-
-<!-- Theme / browser chrome -->
-<meta name="theme-color" content="#0B0B0C" />
-<meta name="color-scheme" content="dark light" />
-
-<!-- Favicons -->
+<meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light dark" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-
-<!-- Preload the two critical fonts (latin) to avoid FOIT/CLS -->
-<link
-  rel="preload"
-  href="/fonts/inter-latin-wght-normal.woff2"
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/dm-mono-latin-300-normal.woff2"
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
-
-<!-- Open Graph -->
+<link rel="preload" href="/fonts/host-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+{preloadImage && <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />}
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:site_name" content="dlux.ca" />
 <meta property="og:title" content={pageTitle} />
@@ -78,11 +38,9 @@ const ogImage = new URL(image, Astro.site ?? SITE.domain).href;
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
 <meta property="og:locale" content={SITE.locale} />
-
-<!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
-
 <link rel="sitemap" href="/sitemap-index.xml" />
+<slot />

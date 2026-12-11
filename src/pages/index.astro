@@ -1,20 +1,98 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import LogoStrip from '../components/LogoStrip.astro';
-import WorkGallery from '../components/WorkGallery.astro';
-import CredibilityBand from '../components/CredibilityBand.astro';
-import About from '../components/About.astro';
-import Testimonials from '../components/Testimonials.astro';
-import CTA from '../components/CTA.astro';
----
+import { getImage } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import ContactBox from '../components/ContactBox.astro';
+import Rules from '../components/Rules.astro';
+import Quotes from '../components/Quotes.astro';
+import Skills from '../components/Skills.astro';
+import chat from '../data/chat.json';
+import p from '../data/profile.json';
+import spin from '../data/spin.svg?raw';
+import { getWork, metaOf } from '../lib/work';
 
-<BaseLayout>
-  <Hero />
-  <LogoStrip />
-  <WorkGallery />
-  <CredibilityBand />
-  <About />
-  <Testimonials />
-  <CTA />
-</BaseLayout>
+const all = await getWork();
+const cases: Record<string, { title: string; client: string; year: string; thumb: string; i: number }> = {};
+for (const e of all) {
+  const m = metaOf(e.id);
+  const t = await getImage({ src: e.data.cover, width: 128, height: 88, fit: 'cover', format: 'webp' });
+  cases[e.id] = { title: m.title, client: m.client, year: m.year, thumb: t.src, i: chat.order.indexOf(e.id) };
+}
+const data = { answers: chat.answers, chips: chat.chips, order: chat.order, cases };
+const sugs = chat.sugs.map((k) => ({ k, label: (chat.chips as Record<string, string>)[String(k)] }));
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'David Babijaev',
+  jobTitle: 'Senior Product Designer',
+  url: 'https://dlux.ca/',
+  sameAs: [p.LINKEDIN, p.DRIBBBLE, p.MEDIUM],
+  alumniOf: 'Technion – Israel Institute of Technology',
+  address: { '@type': 'PostalAddress', addressLocality: 'Bradford', addressRegion: 'ON', addressCountry: 'CA' },
+};
+---
+<Site mode="app" description="Ask David Babijaev, a senior product designer, about his work. Answers come only from his case studies, résumé and references.">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <div class="body">
+    <main id="main" class="chat" aria-label="Chat">
+      <div class="entry" id="entry">
+        <div class="in">
+          <div class="hello">
+            <span class="avail"><i aria-hidden="true"></i>Available now for senior roles</span>
+            <h1>What would you like to know about my work?</h1>
+            <p>I’m David Babijaev, a senior product designer. Twenty years of research-led design for dense B2B software, with AI in my daily workflow and in the products I design. Answers here come only from my case studies, résumé and references.</p>
+          </div>
+          <form class="composer" data-ask-form>
+            <label for="ask" class="sr">Ask about David’s work</label>
+            <input id="ask" name="q" placeholder="Ask about a project, a skill, or how I work" autocomplete="off" enterkeyhint="send" maxlength="300" />
+            <div class="cbar"><span class="cnote">Grounded in 8 case studies, a résumé and 6 references</span><button class="send" type="submit" data-off="true" aria-label="Send question"><Icon name="up" /></button></div>
+          </form>
+          <div class="sugs" role="group" aria-label="Suggested questions">
+            {sugs.map((s) => (<button class="sug" type="button" data-k={s.k}><Icon name="arrowR" size={15} /><span>{s.label}</span></button>))}
+          </div>
+        </div>
+      </div>
+      <div class="scroll" id="cs" hidden>
+        <h1 class="sr">Chat with David Babijaev</h1>
+        <div class="col" id="thread"></div>
+      </div>
+      <div class="dock" id="dock" hidden>
+        <div class="in">
+          <form class="composer" data-ask-form>
+            <label for="ask2" class="sr">Ask a follow-up</label>
+            <input id="ask2" name="q" placeholder="Ask a follow-up" autocomplete="off" enterkeyhint="send" maxlength="300" />
+            <div class="cbar"><span class="cnote" id="dnote">Answers come only from my case studies, résumé and references</span><button class="send" type="submit" data-off="true" aria-label="Send question"><span class="i-up"><Icon name="up" /></span><span class="i-stop"><Icon name="stop" /></span></button></div>
+          </form>
+        </div>
+      </div>
+      <p class="sr" id="live" aria-live="polite"></p>
+    </main>
+    <section class="pane" id="pane" hidden aria-labelledby="pane-title">
+      <div class="ph">
+        <button class="ib focusBtn" type="button" aria-pressed="false" aria-label="Hide chat" title="Hide chat"><Icon name="panel" size={17} /></button>
+        <button class="backChat" type="button"><Icon name="chevL" />Chat</button>
+        <div class="crumb">
+          <a class="up" href="/work/" data-pane="work" hidden><Icon name="chevL" />All work</a><span class="sl" aria-hidden="true" hidden>/</span>
+          <span class="here" id="pane-title"></span>
+        </div>
+        <span class="sp"></span>
+        <button class="ib closePane" type="button" aria-label="Close" title="Close"><Icon name="x" size={18} /></button>
+      </div>
+      <div class="pscroll" id="ps" tabindex="-1"></div>
+    </section>
+  </div>
+  <template id="t-contact"><ContactBox /></template>
+  <template id="t-quotes"><div class="box"><Quotes items={p.QUOTES_ALL.slice(1, 4)} /></div></template>
+  <template id="t-beliefs"><div class="box"><Rules items={p.BELIEFS} /></div></template>
+  <template id="t-skills"><div class="box"><Skills /></div></template>
+  <template id="t-ai"><div class="box"><Rules items={p.AI_ROWS} /></div></template>
+  <template id="t-resume">
+    <div class="box file"><span class="fi"><Icon name="doc" size={18} /></span><span class="ft"><b>David Babijaev, résumé</b><small>PDF · 2 pages · updated 2026</small></span>
+      <span class="facts"><a class="btn2" href="/resume/" data-pane="resume">Open</a><a class="btn2 sq" href="/resume.pdf" target="_blank" rel="noopener" aria-label="Download résumé PDF"><Icon name="down" size={15} /></a></span></div>
+  </template>
+  <template id="t-spin"><Fragment set:html={spin} /></template>
+  <script is:inline id="chat-data" type="application/json" set:html={JSON.stringify(data)} />
+  <script>
+    import '../scripts/chat';
+  </script>
+</Site>

@@ -1,0 +1,12 @@
+---
+import icons from '../data/icons.json';
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+  class?: string;
+}
+const { name, size = 16, class: cls } = Astro.props;
+let svg = (icons as Record<string, string>)[name].replace('width="16" height="16"', `width="${size}" height="${size}"`);
+if (cls) svg = svg.replace('<svg ', `<svg class="${cls}" `);
+---
+<Fragment set:html={svg} />

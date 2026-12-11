@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+interface Props {
+  /** Which nav item is current: work, about, resume, contact. */
+  current?: string;
+  /** On the chat page the brand starts a new chat instead of navigating. */
+  chat?: boolean;
+}
+const { current = '', chat = false } = Astro.props;
+const NAV = [
+  ['work', 'Work', '/work/'],
+  ['about', 'About', '/about/'],
+  ['resume', 'Résumé', '/resume/'],
+  ['contact', 'Contact', '/contact/'],
+] as const;
+---
+<header class="top">
+  <a class="brand" href="/" aria-label={chat ? 'David Babijaev Senior Product Designer, new chat' : undefined} title={chat ? 'Start a new chat' : 'Home'} data-newchat={chat ? '' : undefined}>
+    <Mark /><span>David Babijaev</span><span class="role">Senior Product Designer</span>
+  </a>
+  {chat && <button class="ib newchat" type="button" aria-label="New chat" title="New chat" hidden><Icon name="pen" /></button>}
+  <span class="sp"></span>
+  <nav class="nav" aria-label="Pages">
+    {NAV.map(([k, label, href]) => (
+      <a class="nl" href={href} data-pane={k} aria-current={current === k ? 'page' : undefined}>{label}</a>
+    ))}
+    <span class="vr" aria-hidden="true"></span>
+    <button class="ib theme" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+      <span class="i-moon"><Icon name="moon" /></span><span class="i-sun"><Icon name="sun" /></span>
+    </button>
+    <button class="ib menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <span class="i-open"><Icon name="menu" size={20} /></span><span class="i-close"><Icon name="x" size={18} /></span>
+    </button>
+  </nav>
+  <div class="menu" id="menu" hidden>
+    {NAV.map(([k, label, href]) => (
+      <a class="mi" href={href} data-pane={k} aria-current={current === k ? 'page' : undefined}>{label}<Icon name="chevR" size={15} /></a>
+    ))}
+  </div>
+</header>

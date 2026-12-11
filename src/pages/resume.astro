@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import p from '../data/profile.json';
+---
+<Site title="Résumé" description="Résumé of David Babijaev, senior product designer: OEC, ZoomInfo, SimpleTire, Agility CMS, RBC, Insticator, Berner, Tecsys. Technion HCI." current="resume">
+  <main id="main" class="pg">
+    <div class="doc" data-title="Résumé">
+      <div class="eyebrow">Résumé</div>
+      <h1>Senior product designer, research-led, for dense B2B software.</h1>
+      <p class="lead">Twenty years across enterprise SaaS, design systems, IoT, mobile and AI products. Ideates with Claude Design and the Figma agent, builds with Claude Code and Cursor. Technion HCI. Toptal top 3%. English, Hebrew, Russian.</p>
+      <div class="acts">
+        <a class="btn" href="/resume.pdf" target="_blank" rel="noopener"><Icon name="down" size={15} />Download PDF</a>
+        <a class="btn2" href={p.LINKEDIN} target="_blank" rel="noopener"><Icon name="li" size={15} />LinkedIn</a>
+      </div>
+      <h2>Experience</h2>
+      <div class="rrows">
+        {p.ROLES.map(([a, b, c, r, d]) => (
+          <div class="rrow"><span class="y">{a}{b ? `–${b}` : ''}</span><span><b>{c}</b> · {r}<p>{d}</p></span></div>
+        ))}
+      </div>
+      <h2>Education</h2>
+      <div class="rrows"><div class="rrow"><span class="y">Technion</span><span><b>HCI engineering</b><p>Israel Institute of Technology.</p></span></div></div>
+    </div>
+  </main>
+</Site>

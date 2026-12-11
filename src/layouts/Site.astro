@@ -1,0 +1,46 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Icon from '../components/Icon.astro';
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: boolean;
+  /** 'app' is the full-height chat shell; 'page' is a normal scrolling document. */
+  mode?: 'app' | 'page';
+  current?: string;
+  preloadImage?: { href: string; srcset?: string; sizes?: string };
+}
+const { title, description, image, article, mode = 'page', current, preloadImage } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} image={image} article={article} preloadImage={preloadImage}>
+      <slot name="head" />
+    </BaseHead>
+  </head>
+  <body class={`app ${mode}`}>
+    <script is:inline>
+      try { if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'); } catch (e) {}
+    </script>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header current={current} chat={mode === 'app'} />
+    <slot />
+    <div class="lb" role="dialog" aria-modal="true" aria-label="Image viewer" tabindex="-1" hidden>
+      <div class="lbtop">
+        <span class="num lbc"></span>
+        <a class="lbyt" href="#" target="_blank" rel="noopener" hidden>Open on YouTube <Icon name="ext" size={15} /></a>
+        <button class="lbb lbclose" type="button" aria-label="Close viewer" title="Close (Esc)"><Icon name="x" size={18} /></button>
+      </div>
+      <div class="lbstage"></div>
+      <div class="lbcap"><span></span></div>
+      <button class="lbb lbn lbp" type="button" aria-label="Previous image" title="Previous (←)" hidden><Icon name="chevL" size={18} /></button>
+      <button class="lbb lbn lbx" type="button" aria-label="Next image" title="Next (→)" hidden><Icon name="chevR" size={18} /></button>
+    </div>
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>

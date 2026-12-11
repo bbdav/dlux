@@ -1,0 +1,235 @@
+{
+ "ROLES": [
+  [
+   "2025",
+   "now",
+   "OEC",
+   "Senior Product Designer",
+   "The Collision Repair suite."
+  ],
+  [
+   "2024",
+   "",
+   "ZoomInfo",
+   "Product Designer, contract",
+   "ZI Workflows: tables and filtering."
+  ],
+  [
+   "2023",
+   "",
+   "SimpleTire",
+   "Product Designer, via Toptal",
+   "Reworked the tire-buying flow. User engagement up 20 percent, per the Toptal case study."
+  ],
+  [
+   "2022",
+   "2024",
+   "Agility CMS",
+   "Principal Product Designer",
+   "Built Plenum, the design system, and redesigned the headless CMS around it."
+  ],
+  [
+   "2021",
+   "2022",
+   "RBC",
+   "Product Designer, contract",
+   "RBC Digital Investing."
+  ],
+  [
+   "2021",
+   "",
+   "Insticator",
+   "UX Designer",
+   "Publisher Portal 2.0 and the commenting engagement unit."
+  ],
+  [
+   "2018",
+   "2021",
+   "Berner International",
+   "Principal Product Designer",
+   "Product design across connected devices and the web."
+  ],
+  [
+   "2018",
+   "",
+   "dormakaba",
+   "UX Designer",
+   "A short engagement in 2018."
+  ],
+  [
+   "2012",
+   "2018",
+   "Tecsys",
+   "UX/UI Designer",
+   "Six years designing enterprise supply-chain software."
+  ]
+ ],
+ "QUOTES_ALL": [
+  [
+   "David’s expertise at RBC enhanced our digital products. His strategic thinking and creativity make him a strong asset to any product design team.",
+   "Kelvin Poon",
+   "Digital Transformation Designer, RBC"
+  ],
+  [
+   "His design thinking at Agility CMS was exceptional. He led UI redesigns, established a unified design system, and improved brand consistency across the board.",
+   "Harmonie Kasko",
+   "Head of Marketing, OrderEase"
+  ],
+  [
+   "Detail-oriented, tackles complex UX challenges efficiently, explores multiple solutions. Delivers high-quality work even under tight deadlines.",
+   "Francisco Martinez",
+   "Product Design Manager, Nubank"
+  ],
+  [
+   "A rare skill set across web, mobile, and on-device interfaces. Works well in teams and solo. Resilient and genuinely expert.",
+   "Jonathan Theriault",
+   "Director of Technology, Berner"
+  ],
+  [
+   "Highly skilled with strong problem-solving abilities. Reliable, forward-thinking, a great team player. His commitment to users makes him invaluable.",
+   "Melisa Yukselir",
+   "Lead Product Designer, ex-RBC"
+  ],
+  [
+   "His versatility across web, print, and branding elevated our software products. He juggles multiple industries and works seamlessly with teams.",
+   "Andreea Arion",
+   "Digital Product Lead, BT Group"
+  ]
+ ],
+ "BELIEFS": [
+  [
+   "Systems over screens",
+   "A screen solves one problem once. A system solves a class of problems for everyone who comes after. I design for the second one."
+  ],
+  [
+   "Constraints are the brief",
+   "The interesting work lives inside real limits: legacy code, tight timelines, hardware that pushes back. I treat those as the shape of the problem, not an excuse."
+  ],
+  [
+   "Show the work",
+   "Good design survives a handoff. I document decisions, name things well, and leave a trail an engineer can build from without a single clarifying question."
+  ],
+  [
+   "Outcomes, not output",
+   "More artifacts is not more value. I measure a project by what changed for the people using it, not by how many screens I drew."
+  ]
+ ],
+ "SKILLS": [
+  [
+   "Design",
+   [
+    "Product Design",
+    "Design Systems",
+    "Information Architecture",
+    "Interaction Design",
+    "Workflow Design"
+   ]
+  ],
+  [
+   "Domains",
+   [
+    "B2B SaaS",
+    "Enterprise",
+    "Headless CMS",
+    "IoT",
+    "Mobile"
+   ]
+  ],
+  [
+   "Tools",
+   [
+    "Figma",
+    "Storybook",
+    "Framer",
+    "React + TypeScript",
+    "Astro, Tailwind"
+   ]
+  ],
+  [
+   "Research",
+   [
+    "Interviews, think-aloud",
+    "Usability testing",
+    "Surveys, analytics",
+    "Personas, journey maps",
+    "A/B testing"
+   ]
+  ],
+  [
+   "AI",
+   [
+    "Claude Design",
+    "Figma agent",
+    "Claude Code",
+    "Cursor",
+    "AI chat and assistants",
+    "AI-powered SaaS"
+   ]
+  ]
+ ],
+ "STATS": [
+  [
+   "20+",
+   "years across HCI, design systems and enterprise software"
+  ],
+  [
+   "7",
+   "industries across SaaS, enterprise and IoT"
+  ],
+  [
+   "6",
+   "design systems shipped across product surfaces"
+  ],
+  [
+   "Top 3%",
+   "of design talent, vetted by Toptal"
+  ]
+ ],
+ "METHODS": [
+  [
+   "Interviews and think-aloud sessions",
+   "Face-to-face and remote, with real tasks, so people show where they get stuck instead of guessing."
+  ],
+  [
+   "Usability testing",
+   "Prototypes in front of real users at every stage, then fixed and tested again."
+  ],
+  [
+   "Surveys and analytics",
+   "The broad patterns behind the interviews: drop-off, bounce rates, session data, satisfaction."
+  ],
+  [
+   "Personas and journey maps",
+   "Grounded in the research, so every touchpoint, goal and frustration stays in view."
+  ],
+  [
+   "Competitor and market analysis",
+   "Where the category is heading, so the design isn’t solving a solved problem."
+  ],
+  [
+   "A/B tests and success metrics",
+   "Engagement, task completion, accessibility and support volume, agreed up front and checked after launch."
+  ]
+ ],
+ "AI_ROWS": [
+  [
+   "Designing AI products",
+   "iYurek, an AI-powered trading-intelligence SaaS, and the MAI AI chat, one assistant for text and voice."
+  ],
+  [
+   "Ideating with AI",
+   "Claude Design and the Figma agent to explore directions and variations fast, so more ideas get tested before one gets polished."
+  ],
+  [
+   "Building with AI",
+   "Claude Code and Cursor to prototype in real React and TypeScript, so handoff is working code."
+  ],
+  [
+   "This site",
+   "An assistant I designed to answer only from my own case studies, cite every source, and say when it doesn’t know."
+  ]
+ ],
+ "LINKEDIN": "https://www.linkedin.com/in/david-babijaev",
+ "DRIBBBLE": "https://dribbble.com/dluxstudio",
+ "MEDIUM": "https://medium.com/@dluxstudio"
+}

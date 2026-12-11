@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+import ContactBox from '../components/ContactBox.astro';
+import p from '../data/profile.json';
+---
+<Site title="Contact" description="Contact David Babijaev about senior product design roles or Toptal contract work. Based in the Greater Toronto Area." current="contact">
+  <main id="main" class="pg">
+    <div class="doc" data-title="Contact">
+      <div class="eyebrow"><span class="avail"><i aria-hidden="true"></i>Available now</span></div>
+      <h1>Let’s talk about your product.</h1>
+      <p class="lead">I’m open to senior product design roles and select Toptal contract work. A line about the product and the team is plenty to start.</p>
+      <div class="cwrap"><ContactBox /></div>
+      <dl class="kv">
+        <dt>Based</dt><dd>Bradford, ON · Greater Toronto Area · Eastern Time</dd>
+        <dt>Elsewhere</dt><dd><a href={p.LINKEDIN} target="_blank" rel="noopener">LinkedIn</a> · <a href={p.DRIBBBLE} target="_blank" rel="noopener">Dribbble</a> · <a href={p.MEDIUM} target="_blank" rel="noopener">Medium</a></dd>
+      </dl>
+    </div>
+  </main>
+</Site>

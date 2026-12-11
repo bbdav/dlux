@@ -1,0 +1,7 @@
+---
+interface Props { items: string[][] }
+const { items } = Astro.props;
+---
+<div class="qs">
+  {items.map(([q, n, r]) => (<figure><blockquote>“{q}”</blockquote><figcaption>{n}, {r}</figcaption></figure>))}
+</div>
