@@ -167,10 +167,11 @@ a{color:inherit}
 .file b{font-weight:540;font-size:14.5px;display:block}
 .file small{font-size:13px;color:var(--ink3)}
 .cbox{display:flex;flex-direction:column;gap:var(--s4)}
-.cbox .file{grid-template-columns:40px minmax(0,1fr) 36px}
+.cbox .file{grid-template-columns:40px minmax(0,1fr) 40px}
 .cbox .ft{min-width:0}
 .cbox .ft b,.cbox .ft small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cbox .ft small{margin-top:2px}
+.cbox .ft small{margin-top:1px}
+.cbox .ft b,.cbox .ft small{line-height:1.35}
 .cpy{position:relative;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease),color .2s var(--ease),transform .15s var(--ease)}
 .cpy:hover{border-color:var(--line2);background:var(--sunken);color:var(--ink)}
 .cpy:active{transform:scale(.92)}
