@@ -105,9 +105,10 @@ a{color:inherit}
 .srcs{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 6px;margin-left:-6px;border-radius:8px;font-size:13px;color:var(--ink3);transition:background .15s,color .15s}
 .srcs:hover{background:var(--hover);color:var(--ink2)}
 .srcs .cv{display:inline-flex;transition:transform .2s var(--ease)}
-.ans{margin:0;font-size:16px;line-height:1.7;text-wrap:pretty}
-.ans > *{animation:wIn .45s var(--ease) both}@keyframes wIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
-.caret{display:inline-block;width:8px;height:8px;margin-left:2px;border-radius:50%;background:var(--ink);vertical-align:1px;animation:caret 1s ease-in-out infinite}@keyframes caret{50%{opacity:.25;transform:scale(.7)}}
+.ans{margin:0;font-size:16px;line-height:1.7;text-wrap:wrap}
+.ans .w{opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}
+.ans .w.on{opacity:1;visibility:visible;transition:opacity .35s var(--ease),visibility 0s}
+.ans .cite.w.on{transition:opacity .35s var(--ease),visibility 0s,background .15s,color .15s,border-color .15s,transform .15s var(--ease)}
 .shim{background:linear-gradient(90deg,var(--ink3) 0%,var(--ink) 45%,var(--ink3) 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.4s linear infinite}@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
 .cite{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin:0;border-radius:5px;background:var(--sunken);border:1px solid var(--line);font-size:11px;font-weight:600;line-height:1;color:var(--ink2);vertical-align:2px;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease)}
 .cite:hover,.cite[data-on="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}

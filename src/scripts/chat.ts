@@ -58,9 +58,33 @@ const caseUrl = (slug: string) => `/work/${slug}/`;
 const last = () => turns[turns.length - 1];
 const busy = () => !!last() && (last().phase === 'reading' || last().phase === 'streaming');
 
-function pin(force = false) {
-  if (force || cs.scrollHeight - cs.scrollTop - cs.clientHeight < 160) cs.scrollTop = cs.scrollHeight;
+/* Scrolling: an eased follow toward whatever was just revealed, instead of
+   snapping to the bottom on every word. A user scrolling up turns it off. */
+let want = -1, raf = 0, auto = true;
+function tick() {
+  raf = 0; if (want < 0) return;
+  const d = want - cs.scrollTop;
+  if (Math.abs(d) < 1) { cs.scrollTop = want; want = -1; return; }
+  cs.scrollTop += Math.sign(d) * Math.max(1, Math.abs(d) * 0.16);
+  raf = requestAnimationFrame(tick);
 }
+function glideTo(y: number) {
+  want = Math.max(0, Math.min(y, cs.scrollHeight - cs.clientHeight));
+  if (reduce()) { cs.scrollTop = want; want = -1; return; }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+// Bring `anchor`'s bottom into view, never scrolling `top` above the fold.
+function keep(anchor: Element | null | undefined, top?: Element) {
+  if (!auto || !anchor || cs.hidden) return;
+  const cr = cs.getBoundingClientRect();
+  let over = anchor.getBoundingClientRect().bottom - (cr.bottom - 24);
+  if (top) over = Math.min(over, top.getBoundingClientRect().top - cr.top - 16);
+  if (over > 1) glideTo(cs.scrollTop + over);
+}
+const halt = () => { auto = false; want = -1; };
+cs.addEventListener('wheel', (e) => { if (e.deltaY < 0) halt(); }, { passive: true });
+cs.addEventListener('touchmove', halt, { passive: true });
+cs.addEventListener('keydown', (e) => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) halt(); });
 
 function syncComposer() {
   const b = busy();
@@ -77,40 +101,60 @@ function renderReads(t: Turn) {
   const d = D.answers[t.i]; const nr = d.reads.length;
   if (!nr) { t.reads.innerHTML = ''; return; }
   if (t.phase === 'reading') {
+    // Update rows in place so earlier ones don't replay their entrance.
     t.reads.className = 'rlist';
-    t.reads.innerHTML = d.reads.slice(0, Math.min(nr, t.readStep + 1)).map((r, j) => {
-      const done = j < t.readStep;
-      return `<div class="rl rise">${done ? I('check', 14) : spin}<span class="${done ? '' : 'shim'}">${esc(done ? r[0] : 'Reading')} ${esc(r[1])}</span></div>`;
-    }).join('');
+    const rows = t.reads.children;
+    for (let j = 0; j < Math.min(nr, t.readStep + 1); j++) {
+      const done = j < t.readStep, r = d.reads[j];
+      const inner = `${done ? I('check', 14) : spin}<span class="${done ? '' : 'shim'}">${esc(done ? r[0] : 'Reading')} ${esc(r[1])}</span>`;
+      if (!rows[j]) t.reads.insertAdjacentHTML('beforeend', `<div class="rl rise" data-done="${done}">${inner}</div>`);
+      else if (done && (rows[j] as HTMLElement).dataset.done !== 'true') { (rows[j] as HTMLElement).dataset.done = 'true'; rows[j].innerHTML = inner; }
+    }
     return;
   }
   if (t.reads.dataset.done) return;
   t.reads.dataset.done = '1';
+  const h0 = t.reads.offsetHeight;
   t.reads.className = 'rsrc';
   const label = d.reads[0][0] === 'Searched' ? 'Searched my writing' : `Read ${nr} ${nr === 1 ? 'source' : 'sources'}`;
   const id = 'rl' + Math.random().toString(36).slice(2, 8);
   t.reads.innerHTML = `<button class="srcs" type="button" aria-expanded="false" aria-controls="${id}">${I('doc', 14)}${label}<span class="cv">${I('chevD', 14)}</span></button>
     <div class="rlist" id="${id}" hidden>${d.reads.map((r) => `<div class="rl">${I('check', 14)}<span>${esc(r[0])} <span class="rw">${esc(r[1])}</span> · ${esc(r[2] || '—')}</span></div>`).join('')}</div>`;
+  // Fold the list into the summary button instead of snapping shut.
+  const h1 = t.reads.offsetHeight;
+  if (!reduce() && h0 > h1 && t.reads.animate) {
+    t.reads.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: h1 + 'px', overflow: 'hidden' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    t.reads.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  }
 }
 
-function segHtml(t: Turn, s: Seg) {
-  if ('w' in s) return `<span>${esc(s.w)}</span>`;
+function segHtml(t: Turn, s: Seg, k: number) {
+  if ('w' in s) return `<span class="w" data-s="${k}">${esc(s.w)}</span>`;
   const n = t.order.indexOf(s.c) + 1; const c = D.cases[s.c];
   const on = pane_key === s.c ? 'true' : 'false';
-  return `<a class="cite" href="${caseUrl(s.c)}" data-pane="${s.c}" data-on="${on}" aria-label="Source ${n}: ${esc(c.title)} case study" title="${esc(c.title)} case study">${n}</a><span>${esc(s.post)}</span>`;
+  return `<a class="cite w" href="${caseUrl(s.c)}" data-pane="${s.c}" data-on="${on}" aria-label="Source ${n}: ${esc(c.title)} case study" title="${esc(c.title)} case study" data-s="${k}">${n}</a><span class="w" data-s="${k}">${esc(s.post)}</span>`;
 }
 
+// The whole answer is laid out up front, invisible, so revealing words never
+// reflows the paragraph: nothing below or around them moves.
+function prime(t: Turn) {
+  const have = t.ans.querySelectorAll('[data-s]').length ? Number((t.ans.lastElementChild as HTMLElement).dataset.s) + 1 : 0;
+  if (have < t.segs.length) t.ans.insertAdjacentHTML('beforeend', t.segs.slice(have).map((s, j) => segHtml(t, s, have + j)).join(''));
+}
 function streamTo(t: Turn, m: number) {
-  const caret = $('.caret', t.ans);
-  const html = t.segs.slice(t.shown, m).map((s) => segHtml(t, s)).join('');
-  if (caret) caret.insertAdjacentHTML('beforebegin', html); else t.ans.insertAdjacentHTML('beforeend', html);
+  prime(t);
+  for (let k = t.shown; k < m; k++) t.ans.querySelectorAll(`[data-s="${k}"]`).forEach((n) => n.classList.add('on'));
   t.shown = m;
+}
+// Drop the words that were laid out but never revealed (after Stop).
+function trim(t: Turn) {
+  t.ans.querySelectorAll<HTMLElement>('[data-s]').forEach((n) => { if (Number(n.dataset.s) >= t.shown) n.remove(); });
 }
 
 function settle(t: Turn) {
-  $('.caret', t.ans)?.remove();
   t.amsg.querySelectorAll('.note').forEach((n) => n.remove());
   if (t.phase === 'stopped') {
+    trim(t);
     t.amsg.insertAdjacentHTML('beforeend', '<div class="note rise">Stopped.<button class="btn2 cont" type="button">Continue the answer</button></div>');
     return;
   }
@@ -137,6 +181,7 @@ function settle(t: Turn) {
   const follow = t.follow.map((j) => [j, D.chips[String(j)] || 'Tell me about ' + (D.answers[j]?.label ?? '')] as const);
   add(`<div class="follow rise"><span class="h" id="fh${turns.indexOf(t)}">Ask next</span><div role="group" aria-labelledby="fh${turns.indexOf(t)}">${follow.map(([j, l]) => `<button class="sug" type="button" data-k="${j}">${I('arrowR', 15)}<span>${esc(l)}</span></button>`).join('')}</div></div>`);
   live.textContent = plain(t);
+  if (t === last()) requestAnimationFrame(() => keep(t.amsg.lastElementChild, t.el));
 }
 
 function plain(t: Turn) {
@@ -149,14 +194,13 @@ function stream() {
   clearInterval(iv);
   const t = last(); if (!t) return;
   t.phase = 'streaming';
-  if (!$('.caret', t.ans)) t.ans.insertAdjacentHTML('beforeend', '<span class="caret" aria-hidden="true"></span>');
   t.amsg.querySelectorAll('.note').forEach((n) => n.remove());
-  renderReads(t); syncComposer();
+  renderReads(t); prime(t); syncComposer();
   iv = window.setInterval(() => {
     const m = Math.min(t.segs.length, t.shown + 1);
     streamTo(t, m);
-    if (m >= t.segs.length) { clearInterval(iv); t.phase = 'done'; settle(t); syncComposer(); }
-    pin();
+    if (m >= t.segs.length) { clearInterval(iv); t.phase = 'done'; settle(t); syncComposer(); return; }
+    keep(t.ans.querySelector(`[data-s="${m - 1}"]`));
   }, 38);
 }
 
@@ -186,6 +230,7 @@ function ask(i: number, asked?: string, ans?: string, follow?: number[]) {
   const el = document.createElement('article'); el.className = 'turn';
   el.innerHTML = `<div class="umsg"></div><div class="amsg"><div class="rlist"></div><p class="ans"></p></div>`;
   $('.umsg', el).textContent = asked || d.q;
+  auto = true;
   const t: Turn = { i, asked: asked || d.q, segs, order, follow: follow ?? d.f, phase: d.reads.length ? 'reading' : 'streaming', shown: 0, readStep: 0, el, amsg: $('.amsg', el), ans: $('.ans', el), reads: $('.rlist', el) };
   turns.push(t);
   const fromEntry = !body.classList.contains('active');
@@ -197,12 +242,12 @@ function ask(i: number, asked?: string, ans?: string, follow?: number[]) {
   live.textContent = '';
   if (reduce()) {
     t.readStep = d.reads.length; t.phase = 'done';
-    renderReads(t); streamTo(t, segs.length); settle(t); syncComposer(); pin(true);
+    renderReads(t); streamTo(t, segs.length); settle(t); syncComposer();
     return;
   }
   renderReads(t); syncComposer();
-  requestAnimationFrame(() => pin(true));
-  d.reads.forEach((_, k) => timers.push(window.setTimeout(() => { t.readStep = k + 1; renderReads(t); }, 380 * (k + 1))));
+  requestAnimationFrame(() => keep(t.reads.lastElementChild || t.el));
+  d.reads.forEach((_, k) => timers.push(window.setTimeout(() => { t.readStep = k + 1; renderReads(t); keep(t.reads.lastElementChild); }, 380 * (k + 1))));
   timers.push(window.setTimeout(stream, d.reads.length ? 380 * d.reads.length + 240 : 240));
 }
 
