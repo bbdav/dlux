@@ -580,7 +580,7 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
 .fchip[aria-pressed="true"]{background:var(--btn);border-color:transparent;color:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px -6px rgba(0,0,0,.35)}
 
 /* composer: the hero surface */
-.composer{border-radius:28px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--hl),var(--e3)}
+.composer{border-radius:var(--r4);border:1px solid var(--line);background:var(--surface);box-shadow:var(--hl),var(--e3)}
 .composer:hover{border-color:var(--line2)}
 .composer:focus-within{border-color:color-mix(in srgb,var(--ink) 38%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 6%,transparent),var(--e3)}
 .composer input{padding:18px 22px 8px;font-size:16.5px}
@@ -590,6 +590,7 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
 .send[data-off="false"]:hover{background:var(--btn);filter:brightness(1.15)}
 .send[data-off="true"]{background:var(--sunken);box-shadow:none}
 .dock{padding:10px 24px 16px}
+.dock .composer{border-radius:var(--r3)}
 
 /* entry */
 .hello h1{font-size:36px;font-weight:560;letter-spacing:-.032em;line-height:1.1}
@@ -633,10 +634,10 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
 .doc .skg{border-radius:var(--r4);padding:var(--s4) var(--s5)}
 .qs{gap:10px}
 .qs figure{border-radius:var(--r3);padding:18px 20px;border-left:1px solid var(--line)}
-.box{border-radius:36px;padding:16px}
+.box{border-radius:var(--r4);padding:20px}
 .file .fi{border-radius:50%;background:var(--sunken)}
-.askrow{border-radius:36px;padding:16px 16px 16px 24px}
-.xl,.vid{border-radius:var(--pill);padding:14px 16px 14px 18px}
+.askrow{border-radius:var(--r4);padding:var(--s5)}
+.xl,.vid{border-radius:var(--r3);padding:14px 16px 14px 18px}
 .xl .xi{width:36px;height:36px}
 .dn{border-radius:var(--r3);padding:16px 18px}
 .pq{border-left-width:3px;border-radius:2px}
@@ -658,7 +659,6 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
  .rrows,.doc .rules,.doc .skg{padding-left:var(--s4);padding-right:var(--s4)}
  .doc .rules{padding-top:var(--s4);padding-bottom:var(--s4)}
  .wr{padding:8px 14px 8px 8px}.wr img{border-radius:12px}
- .askrow{padding:16px}.askrow span{padding:4px 8px 0}
  .dock{padding:8px 12px 12px}
  .card .go{padding:0 4px;background:transparent}
 }
