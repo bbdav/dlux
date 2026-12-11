@@ -739,7 +739,7 @@ html:has(body.page){scrollbar-gutter:stable}
 html.inspecting,html.inspecting *{cursor:crosshair!important}
 .inshint{display:none!important}
 @media (min-width:1024px){.inshint{display:flex!important}}
-.inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);box-shadow:var(--hl),var(--e2);font-size:13px;color:var(--ink2);pointer-events:none;animation:rise .4s var(--ease) both;transition:opacity .35s,transform .35s var(--ease)}
+.inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);box-shadow:var(--hl),var(--e2);font-size:13px;color:var(--ink2);pointer-events:none;animation:rise .4s var(--ease) backwards;transition:opacity .35s,transform .35s var(--ease)}
 .inshint kbd{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font:inherit;font-weight:560;color:var(--ink)}
 .inshint.out{opacity:0;transform:translateY(6px)}
 /* "Use Comic Sans": until the answer changes its mind */
