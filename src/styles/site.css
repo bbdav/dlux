@@ -402,7 +402,6 @@ button.xl{font:inherit;text-align:left;cursor:pointer;width:100%}
  .mlist{grid-template-columns:1fr}
  .wr{grid-template-columns:72px minmax(0,1fr);gap:12px}.wr .cn,.wr .yr{display:none}.wr img{width:72px;height:50px}
  .rrow{grid-template-columns:1fr;gap:2px}
- .dnav{grid-template-columns:1fr}
  .col{padding:20px 16px 8px}
  .entry{justify-content:flex-end;padding:16px 16px 12px}
  .entry .in{gap:20px}
@@ -514,4 +513,13 @@ a.cite{text-decoration:none}
 .lb.zoomed .lbn{opacity:.35}
 a,button,summary,label{-webkit-tap-highlight-color:transparent}
 .doc dd a{display:inline-block;padding:4px 0;margin:-4px 0}
+@media (max-width: 899px){
+ .cnote{white-space:normal;line-height:1.35;text-wrap:balance}
+ .card .mt{white-space:normal;line-height:1.35}
+ .car .cbar2{flex-direction:column;gap:4px}
+ .car .cbar2 .arrows{order:-1;width:100%;margin:-4px -6px 0 0;justify-content:flex-end}
+ .car .cbar2 .cnt{margin-right:auto}
+ .dn b{line-height:1.3;text-wrap:balance}
+}
+@media (max-width: 340px){.dnav{grid-template-columns:1fr}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
