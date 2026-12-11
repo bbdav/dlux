@@ -5,7 +5,7 @@ import spin from '../data/spin.svg?raw';
 import { hydrate, copy, announce } from './ui';
 import { makeRouter } from './route';
 
-type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string; pages?: string[] };
+type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string; pages?: string[]; fx?: 'logo' | 'pop' | 'space' | 'comic' };
 type Case = { title: string; client: string; year: string; thumb: string; i: number };
 type Data = { answers: Answer[]; chips: Record<string, string>; order: string[]; cases: Record<string, Case> };
 type Seg = { w: string } | { c: string; post: string };
@@ -15,6 +15,7 @@ type Turn = {
   follow: number[];
   shown: number; readStep: number;
   el: HTMLElement; amsg: HTMLElement; ans: HTMLElement; reads: HTMLElement;
+  fxAt?: number; fxHold?: boolean;
 };
 
 const D: Data = JSON.parse(document.getElementById('chat-data')!.textContent!);
@@ -165,6 +166,7 @@ function settle(t: Turn) {
     t.amsg.insertAdjacentHTML('beforeend', '<div class="note rise">Stopped.<button class="btn2 cont" type="button">Continue the answer</button></div>');
     return;
   }
+  t.ans.classList.remove('fx-comic'); t.fxAt = undefined;
   if (t.amsg.dataset.settled) return;
   t.amsg.dataset.settled = '1';
   const d = D.answers[t.i];
@@ -200,15 +202,54 @@ function plain(t: Turn) {
 
 function clear() { timers.forEach(clearTimeout); timers = []; clearInterval(iv); }
 
+/* ---------------------------------------------------------------- client feedback gags */
+// Each plays once while the answer streams, then puts everything back.
+function gag(t: Turn) {
+  const fx = D.answers[t.i].fx; if (!fx || reduce()) return;
+  const ease = 'cubic-bezier(.34,1.56,.64,1)';
+  if (fx === 'logo') {
+    // The mark swells and shoves the name aside, holds a beat, then thinks better of it.
+    const svg = $('.top .brand svg'); if (!svg) return;
+    const S = 2.6, push = svg.getBoundingClientRect().width * (S - 1) + 4;
+    const k = (a: string, b: string) => [
+      { transform: a, easing: ease }, { transform: b, offset: .25, easing: 'linear' }, { transform: b, offset: .7, easing: 'cubic-bezier(.65,0,.35,1)' }, { transform: a },
+    ];
+    svg.style.transformOrigin = 'left center';
+    svg.animate(k('scale(1)', `scale(${S})`), { duration: 2400 });
+    $$('.top .brand > span, .top .newchat').forEach((n) => n.animate(k('none', `translateX(${push}px)`), { duration: 2400 }));
+  } else if (fx === 'pop') {
+    const glow = '0 0 0 2px #FF2BD6,0 0 18px 4px rgba(255,43,214,.55),0 0 42px 10px rgba(0,224,255,.45)';
+    [t.el.querySelector('.umsg'), $('.dock .composer'), $('.top .brand')].forEach((n, k) => n?.animate([
+      { boxShadow: 'none', transform: 'none' },
+      { boxShadow: glow, transform: 'rotate(-1.5deg) scale(1.03)', offset: .2 },
+      { boxShadow: glow, transform: 'rotate(1.5deg) scale(1.03)', offset: .4 },
+      { boxShadow: glow, transform: 'rotate(-1deg) scale(1.02)', offset: .6 },
+      { boxShadow: 'none', transform: 'none' },
+    ], { duration: 1600, delay: k * 60, easing: 'ease-in-out' }));
+  } else if (fx === 'space') {
+    const k = { duration: 2000, easing: 'cubic-bezier(.65,0,.35,1)' };
+    t.ans.animate([{ letterSpacing: 'normal', wordSpacing: 'normal' }, { letterSpacing: '.14em', wordSpacing: '.6em', offset: .35 }, { letterSpacing: '.14em', wordSpacing: '.6em', offset: .6 }, { letterSpacing: 'normal', wordSpacing: 'normal' }], k);
+    t.el.querySelector('.umsg')?.animate([{ transform: 'none' }, { transform: 'translateY(-14px)', offset: .35 }, { transform: 'translateY(-14px)', offset: .6 }, { transform: 'none' }], k);
+  } else if (fx === 'comic') {
+    // Comic Sans until the word "no.", then the real typeface returns mid-sentence.
+    const at = t.segs.findIndex((s) => 'w' in s && /^no\./.test(s.w));
+    t.ans.classList.add('fx-comic'); t.fxAt = at < 0 ? Math.floor(t.segs.length / 2) : at; t.fxHold = true;
+  }
+}
+
 function stream() {
   clearInterval(iv);
   const t = last(); if (!t) return;
   t.phase = 'streaming';
   t.amsg.querySelectorAll('.note').forEach((n) => n.remove());
   renderReads(t); prime(t); syncComposer();
+  if (!t.shown) gag(t);
   iv = window.setInterval(() => {
+    // A dramatic pause before the answer changes its mind.
+    if (t.fxHold && t.shown === t.fxAt) { t.fxHold = false; clearInterval(iv); timers.push(window.setTimeout(stream, 1300)); return; }
     const m = Math.min(t.segs.length, t.shown + 1);
     streamTo(t, m);
+    if (t.fxAt !== undefined && m > t.fxAt) { t.ans.classList.remove('fx-comic'); t.fxAt = undefined; }
     if (m >= t.segs.length) { clearInterval(iv); t.phase = 'done'; settle(t); syncComposer(); return; }
     keep(t.ans.querySelector(`[data-s="${m - 1}"]`));
   }, 38);

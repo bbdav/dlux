@@ -8,6 +8,8 @@ type Answer = { label: string; q: string; a: string };
 
 export const NOT_FOUND = 11;
 const HELLO = 10, AGE = 8, RUDE = 9, RATES = 12;
+// Classic client feedback, answered with a visual gag (see fx in chat.ts).
+const LOGO = 30, POP = 31, SPACE = 32, COMIC = 33;
 
 const QUIPS = {
   age: ['A designer never reveals their age, only their years of experience: more than twenty.', 'Old enough to have designed for 1024 by 768. Young enough to still argue about corner radii.', 'My age is under NDA. My experience isn’t: twenty years and nine companies.'],
@@ -123,7 +125,7 @@ export function makeRouter(answers: Answer[], chipped: number[]) {
   const similar = (q: string[]) => {
     const terms = [...new Set(q.filter((w) => !STOP.has(w) && w.length > 2))];
     return docs.map((d, i) => [i, terms.reduce((s, w) => s + (d.has(w) ? idf(w) : 0), 0)] as const)
-      .filter(([i]) => ![AGE, RUDE, HELLO, NOT_FOUND, RATES].includes(i))
+      .filter(([i]) => ![AGE, RUDE, HELLO, NOT_FOUND, RATES, LOGO, POP, SPACE, COMIC].includes(i))
       .sort((a, b) => b[1] - a[1]);
   };
   let quip = 0;
@@ -134,6 +136,11 @@ export function makeRouter(answers: Answer[], chipped: number[]) {
     const phrase = (s: string) => (' ' + n + ' ').includes(' ' + s + ' ');
     if (phrase('how old') || has(q, ['age', 'born', 'birthday', 'birth'])) return { i: AGE, ans: QUIPS.age[quip++ % QUIPS.age.length] };
     if (has(q, ['stupid', 'idiot', 'dumb', 'suck', 'wtf', 'fuck', 'fucking', 'shit', 'crap', 'garbage', 'trash', 'useless', 'loser', 'moron', 'lame'])) return { i: RUDE, ans: QUIPS.rude[quip++ % QUIPS.rude.length] };
+    // Checked before the intents, so "make the logo bigger" isn't a branding question.
+    if (phrase('comic sans') || has(q, ['comicsan', 'papyru'])) return { i: COMIC };
+    if (has(q, ['logo']) && has(q, ['bigger', 'larger', 'big', 'huge', 'bolder', 'increase', 'enlarge', 'scale'])) return { i: LOGO };
+    if (has(q, ['pop', 'pops', 'poppy', 'zing', 'pizzazz', 'snazzy', 'jazz']) && q.length <= 7) return { i: POP };
+    if (['white space', 'whitespace', 'more space', 'more padding', 'breathing room', 'negative space', 'more air'].some(phrase) && has(q, ['more', 'add', 'need', 'increase', 'bigger'])) return { i: SPACE };
     const [best, sc] = score(q, C_INTENTS);
     const [pb, ps] = score(q, C_PROJECTS);
     const about = ['tell me about', 'about the', 'what is', 'what was', 'walk me through', 'more about', 'show me', 'explain', 'how did you', 'what did you'].some(phrase);

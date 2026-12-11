@@ -1,13 +1,53 @@
 ---
 import Site from '../layouts/Site.astro';
+// Five faces, from furious to delighted. Mouth: a quadratic curve whose control point sets the smile.
+const FACES = [
+  { l: 'Very frustrated', m: 'M8 16.5q4-3.5 8 0', b: 'M7.5 8.6l2.6 1.1M16.5 8.6l-2.6 1.1' },
+  { l: 'A bit annoyed', m: 'M8.5 16q3.5-2 7 0' },
+  { l: 'Neutral', m: 'M8.5 15.5h7' },
+  { l: 'Fairly happy', m: 'M8.5 14.5q3.5 2.5 7 0' },
+  { l: 'Delighted', m: 'M8 14q4 4.5 8 0' },
+];
 ---
 <Site title="Page not found" description="That page does not exist.">
   <main id="main" class="pg">
     <div class="doc">
       <div class="eyebrow">404</div>
       <h1>That page isn’t here.</h1>
-      <p class="lead">It may have moved, or the link was mistyped. The chat can point you to any project, or browse the work directly.</p>
+      <p class="lead">It may have moved, or the link was mistyped. You found a dead end, which makes you a perfect participant.</p>
+      <div class="box ut">
+        <h2 id="utq" class="utq"><span class="ute">Quick usability test</span>How did this make you feel?</h2>
+        <div class="faces" role="group" aria-labelledby="utq">
+          {FACES.map((f, i) => (
+            <button class="face" type="button" data-k={i} aria-pressed="false" aria-label={f.l} title={f.l}>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.2" /><circle cx="9" cy="10.4" r=".9" fill="currentColor" stroke="none" /><circle cx="15" cy="10.4" r=".9" fill="currentColor" stroke="none" />
+                {f.b && <path d={f.b} />}<path d={f.m} />
+              </svg>
+            </button>
+          ))}
+        </div>
+        <p class="utr" aria-live="polite"></p>
+      </div>
       <div class="acts"><a class="btn" href="/">Ask the chat</a><a class="btn2" href="/work/">See all work</a></div>
     </div>
   </main>
 </Site>
+<script>
+  const R = [
+    'Severe frustration, logged as a P1. The fix is the button right below this.',
+    'Mildly annoyed: the industry average for 404 pages. Here’s the way back.',
+    'n=1. Inconclusive. Here’s the way back.',
+    'Positive sentiment on a broken page. Either the copy works or you’re being polite.',
+    'Delighted by a dead end. You’re going straight into the research panel.',
+  ];
+  let picks = 0;
+  document.querySelector('.faces')?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.face'); if (!b) return;
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    document.querySelectorAll('.face').forEach((f) => f.setAttribute('aria-pressed', String(f === b)));
+    const out = document.querySelector<HTMLElement>('.utr')!;
+    out.textContent = (picks++ ? 'Answer changed. Also noted. ' : '') + R[Number(b.dataset.k)];
+    out.classList.remove('in'); void out.offsetWidth; out.classList.add('in');
+  });
+</script>

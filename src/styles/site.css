@@ -716,4 +716,30 @@ html:has(body.page){scrollbar-gutter:stable}
  .fchip{flex:none}
  .wl.tiles{grid-template-columns:minmax(0,1fr);gap:12px}
 }
+/* 404: a one-question usability test */
+.doc .ut{margin-top:var(--s6)}
+.doc .utq{margin:0;font-size:17px;line-height:1.35;font-weight:560;letter-spacing:-.008em}
+.ute{display:block;margin-bottom:var(--s1);font-size:13px;font-weight:400;letter-spacing:0;color:var(--ink3)}
+.faces{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.face{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink2);box-shadow:var(--hl),var(--e1);transition:transform .2s var(--ease),box-shadow .2s var(--ease),color .2s,background .2s}
+.face:hover{color:var(--ink);box-shadow:var(--hl),var(--e2);transform:translateY(-1px)}
+.face:active{transform:scale(.94)}
+.face[aria-pressed="true"]{background:var(--btn);color:var(--bg);border-color:transparent;transform:none}
+.doc .utr{margin:var(--s4) 0 0;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.utr:empty{display:none}
+.utr.in{animation:rise .35s var(--ease) both}
+.doc .ut + .acts{margin-top:var(--s5)}
+/* Hold Option to inspect */
+.ins{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;font:500 11px/1 'Host Grotesk','Host Grotesk Fallback',system-ui,sans-serif;letter-spacing:0}
+.ins[hidden]{display:none}
+.ins i{position:absolute;box-sizing:border-box}
+.ins b{position:absolute;padding:4px 5px;border-radius:3px;color:#fff;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ins b.c{transform:translate(-50%,-50%)}
+.ins b.s{transform:translateX(-50%)}
+html.inspecting,html.inspecting *{cursor:crosshair!important}
+.inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);box-shadow:var(--hl),var(--e2);font-size:13px;color:var(--ink2);pointer-events:none;animation:rise .4s var(--ease) both;transition:opacity .35s,transform .35s var(--ease)}
+.inshint kbd{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font:inherit;font-weight:560;color:var(--ink)}
+.inshint.out{opacity:0;transform:translateY(6px)}
+/* "Use Comic Sans": until the answer changes its mind */
+.fx-comic,.fx-comic *{font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive!important}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

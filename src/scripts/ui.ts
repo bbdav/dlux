@@ -1,6 +1,7 @@
 // Shared page behaviour: theme, menu, lightbox, carousels, copy email, filters.
 // Everything is delegated from document so it also works for content the chat
 // page injects into its side pane.
+import './inspect';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];

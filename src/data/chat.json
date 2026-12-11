@@ -599,6 +599,58 @@
     14
    ],
    "panel": "contact"
+  },
+  {
+   "label": "Make the logo bigger",
+   "q": "Can you make the logo bigger?",
+   "a": "Done. Then I undid it. It was the right size. Every project hears this once, and it usually means something else feels weak. I’d rather find that. Want to see how I handle real feedback?",
+   "reads": [],
+   "f": [
+    13,
+    6,
+    3
+   ],
+   "panel": "",
+   "fx": "logo"
+  },
+  {
+   "label": "Make it pop",
+   "q": "Can you make it pop?",
+   "a": "Popped. Reverting before anyone sees. “Make it pop” usually means the hierarchy isn’t clear yet, so I fix contrast, scale and spacing instead of adding glow.",
+   "reads": [],
+   "f": [
+    2,
+    13,
+    1
+   ],
+   "panel": "",
+   "fx": "pop"
+  },
+  {
+   "label": "Add more white space",
+   "q": "Can you add more white space?",
+   "a": "There’s already exactly 24px of it. On purpose. Every gap on this site comes from one spacing scale, so more in one place breaks the rhythm everywhere else.",
+   "reads": [],
+   "f": [
+    1,
+    13,
+    28
+   ],
+   "panel": "",
+   "fx": "space"
+  },
+  {
+   "label": "Use Comic Sans",
+   "q": "Can you use Comic Sans?",
+   "a": "Sure, switching everything to Comic Sans. It’s friendly, it’s approachable, it’s… no. I can’t ship this. Back to Host Grotesk. Some feedback I push back on, politely and with reasons.",
+   "reads": [],
+   "f": [
+    13,
+    14,
+    6
+   ],
+   "panel": "",
+   "fx": "comic"
   }
  ],
  "chips": {
