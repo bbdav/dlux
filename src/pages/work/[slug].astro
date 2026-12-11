@@ -21,7 +21,7 @@ const hero = d.hero ?? d.cover;
 const heroAlt = d.heroAlt ?? d.coverAlt;
 const lead = leadOf(entry);
 const heroSizes = '(min-width: 1100px) 1000px, calc(100vw - 40px)';
-const heroImg = await getImage({ src: hero, widths: [480, 800, 1200, 1600], sizes: heroSizes, format: 'webp' });
+const heroImg = await getImage({ src: hero, widths: [480, 640, 720, 840, 1000, 1200, 1600, 2000], sizes: heroSizes, format: 'webp' });
 const full = await getImage({ src: hero, width: Math.min(2400, hero.width), format: 'webp' });
 const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 ---
@@ -41,7 +41,7 @@ const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover'
       <p class="lead">{lead}</p>
       <figure class="hero">
         <button class="zm" type="button" data-full={full.src} aria-label={`Enlarge image: ${heroAlt}`}>
-          <Image src={hero} alt={heroAlt} widths={[480, 800, 1200, 1600]} sizes={heroSizes} format="webp" loading="eager" fetchpriority="high" />
+          <Image src={hero} alt={heroAlt} widths={[480, 640, 720, 840, 1000, 1200, 1600, 2000]} sizes={heroSizes} format="webp" loading="eager" fetchpriority="high" />
           <span class="zi" set:html={zm} />
         </button>
       </figure>

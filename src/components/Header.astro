@@ -16,8 +16,8 @@ const NAV = [
 ] as const;
 ---
 <header class="top">
-  <a class="brand" href="/" aria-label={chat ? 'David Babijaev Senior Product Designer, new chat' : undefined} title={chat ? 'Start a new chat' : 'Home'} data-newchat={chat ? '' : undefined}>
-    <Mark /><span>David Babijaev</span><span class="role">Senior Product Designer</span>
+  <a class="brand" href="/" title={chat ? 'Start a new chat' : 'Home'} data-newchat={chat ? '' : undefined}>
+    <Mark /><span>David Babijaev</span> <span class="role">Senior Product Designer</span>{chat && <span class="sr">, start a new chat</span>}
   </a>
   {chat && <button class="ib newchat" type="button" aria-label="New chat" title="New chat" hidden><Icon name="pen" /></button>}
   <span class="sp"></span>

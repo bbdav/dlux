@@ -12,7 +12,7 @@ const full = await getImage({ src, width: Math.min(2400, src.width), format: 'we
 <figure class="fig">
   <div class="fr">
     <button class="zm" type="button" data-full={full.src} aria-label={`Enlarge image: ${alt}`}>
-      <Image src={src} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1000px, calc(100vw - 40px)" format="webp" loading="lazy" decoding="async" />
+      <Image src={src} alt={alt} widths={[480, 640, 720, 840, 1000, 1200, 1600, 2000]} sizes="(min-width: 1100px) 1000px, calc(100vw - 40px)" format="webp" loading="lazy" decoding="async" />
       <span class="zi" set:html={zm} />
     </button>
   </div>

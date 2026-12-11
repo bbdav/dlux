@@ -39,7 +39,7 @@ const fulls = await Promise.all(items.map((it) => getImage({ src: it.src, width:
   ) : (
     <div class="fr">
       <button class="zm" type="button" data-full={fulls[0].src} aria-label={`Enlarge image: ${items[0].alt}`}>
-        <Image src={items[0].src} alt={items[0].alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 1100px) 1000px, calc(100vw - 40px)" format="webp" loading="lazy" decoding="async" />
+        <Image src={items[0].src} alt={items[0].alt} widths={[480, 640, 720, 840, 1000, 1200, 1600, 2000]} sizes="(min-width: 1100px) 1000px, calc(100vw - 40px)" format="webp" loading="lazy" decoding="async" />
         <span class="zi" set:html={zm} />
       </button>
     </div>
