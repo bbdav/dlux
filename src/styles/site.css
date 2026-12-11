@@ -500,4 +500,7 @@ a.cite{text-decoration:none}
 .entry{justify-content:flex-start}
 .entry .in{margin-top:auto;margin-bottom:auto}
 @media (max-width: 899px){.entry{justify-content:flex-start}.entry .in{margin-bottom:0}}
+/* lightbox: let the script own one-finger gestures, keep pinch-zoom */
+.lbstage{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none}
+.lbimg{-webkit-user-drag:none;will-change:transform}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

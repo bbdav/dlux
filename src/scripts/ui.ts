@@ -74,6 +74,7 @@ function renderLb(anim = '') {
   const s = lb.imgs[lb.i];
   let img = $<HTMLImageElement>('.lbimg', stage);
   if (!img) { stage.innerHTML = ''; img = document.createElement('img'); img.className = 'lbimg'; img.decoding = 'async'; stage.appendChild(img); }
+  img.removeAttribute('style');
   img.className = 'lbimg' + (anim ? ' ' + anim : '');
   img.src = s.src; img.alt = s.alt;
   $('.lbcap span', d)!.textContent = lb.cap || s.alt;
@@ -119,6 +120,44 @@ function zoom(b: HTMLElement) {
   });
   const fc = $('figcaption > span', fig) ?? $('figcaption', fig);
   openLb({ imgs, i: Math.max(0, zs.indexOf(b)), k: 0, cap: fc?.textContent?.trim() ?? '', opener: b });
+}
+
+/** Touch: the image follows the finger; swipe sideways to step, down to close. */
+let swiped = false;
+function lbSwipe(e: PointerEvent) {
+  if (!lb || lb.vid || e.pointerType === 'mouse' || !e.isPrimary) return;
+  const img = $<HTMLImageElement>('.lb .lbimg'); if (!img) return;
+  const x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
+  const multi = lb.imgs.length > 1;
+  let dx = 0, dy = 0, axis: '' | 'x' | 'y' = '', raf = 0;
+  const paint = () => {
+    raf = 0;
+    const x = axis === 'x' ? (multi ? dx : dx * 0.25) : 0;
+    const y = axis === 'y' ? Math.max(0, dy) : 0;
+    img.style.animation = 'none';
+    img.style.transition = 'none';
+    img.style.transform = `translate(${x}px, ${y}px) scale(${axis === 'y' ? 1 - Math.min(y, 300) / 1500 : 1})`;
+    img.style.opacity = String(axis === 'y' ? 1 - Math.min(y, 300) / 500 : 1 - Math.min(Math.abs(x), 300) / 900);
+  };
+  const mv = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return;
+    dx = ev.clientX - x0; dy = ev.clientY - y0;
+    if (!axis) { if (Math.hypot(dx, dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+    if (!raf) raf = requestAnimationFrame(paint);
+  };
+  const up = (ev: PointerEvent) => {
+    if (ev.pointerId !== e.pointerId) return;
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (raf) cancelAnimationFrame(raf);
+    if (!axis) return;
+    swiped = true; setTimeout(() => { swiped = false; }, 350);
+    const v = (axis === 'x' ? dx : dy) / Math.max(1, performance.now() - t0);
+    if (axis === 'x' && multi && ev.type === 'pointerup' && (Math.abs(dx) > 60 || Math.abs(v) > 0.45)) { stepLb(dx < 0 ? 1 : -1); return; }
+    if (axis === 'y' && ev.type === 'pointerup' && (dy > 110 || v > 0.6)) { closeLb(); return; }
+    img.style.transition = 'transform .3s var(--ease), opacity .3s var(--ease)';
+    img.style.transform = ''; img.style.opacity = '';
+  };
+  addEventListener('pointermove', mv, { passive: true }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 
 /* ---------------------------------------------------------------- carousels */
@@ -201,6 +240,7 @@ document.addEventListener('click', (e) => {
   const el = e.target as HTMLElement;
   const d = lbEl();
   if (lb && d && !d.hidden) {
+    if (swiped) return;
     if (el.closest('.lbclose')) { closeLb(); return; }
     if (el.closest('.lbp')) { stepLb(-1); return; }
     if (el.closest('.lbx')) { stepLb(1); return; }
@@ -237,6 +277,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('pointerdown', (e) => {
+  if (lb && (e.target as HTMLElement).closest('.lbstage')) { lbSwipe(e); return; }
   const t = (e.target as HTMLElement).closest<HTMLElement>('.trk');
   if (t) dragStart(e, t);
 });
