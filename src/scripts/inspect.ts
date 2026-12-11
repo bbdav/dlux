@@ -18,7 +18,7 @@ function radius(el: Element, w: number, h: number) {
   return Math.min(n, Math.min(w, h) / 2);
 }
 
-function name(el: Element) {
+function layerName(el: Element) {
   const c = [...el.classList].filter((k) => !/^(astro-|on$|rise$)/.test(k))[0];
   return el.tagName.toLowerCase() + (c ? '.' + c : '');
 }
@@ -85,7 +85,7 @@ function draw() {
   // The element itself, its name, radius and size.
   box(r.left, r.top, r.width, r.height, `border:1px solid ${BLUE}`);
   const rad = radius(el, r.width, r.height);
-  let label = name(el);
+  let label = layerName(el);
   if (rad >= 0.5) {
     label += ` · r ${r1(rad)}`;
     for (let a = el.parentElement, k = 0; a && a !== document.body && k < 6; a = a.parentElement, k++) {
@@ -172,3 +172,5 @@ if (fine.matches) {
     }, 3000);
   }
 }
+
+export {};
