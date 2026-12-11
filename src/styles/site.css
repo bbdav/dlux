@@ -737,9 +737,20 @@ html:has(body.page){scrollbar-gutter:stable}
 .ins b.c{transform:translate(-50%,-50%)}
 .ins b.s{transform:translateX(-50%)}
 html.inspecting,html.inspecting *{cursor:crosshair!important}
+.inshint{display:none!important}
+@media (min-width:1024px){.inshint{display:flex!important}}
 .inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);box-shadow:var(--hl),var(--e2);font-size:13px;color:var(--ink2);pointer-events:none;animation:rise .4s var(--ease) both;transition:opacity .35s,transform .35s var(--ease)}
 .inshint kbd{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font:inherit;font-weight:560;color:var(--ink)}
 .inshint.out{opacity:0;transform:translateY(6px)}
 /* "Use Comic Sans": until the answer changes its mind */
 .fx-comic,.fx-comic *{font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive!important}
+/* Composer: rotating placeholder and the Tab-to-fill badge */
+.fld{position:relative}
+.fld.rot input::placeholder{color:transparent}
+.fld .cph{position:absolute;left:0;right:0;top:0;padding:18px 22px 8px;font-size:16.5px;line-height:normal;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.dock .fld .cph{padding:15px 20px 4px}
+.fld:not(.rot) .cph,.fld input:not(:placeholder-shown) ~ .cph,.fld input:not(:placeholder-shown) ~ .tabk{visibility:hidden}
+.tabk{position:absolute;right:16px;top:17px;display:none;height:22px;padding:0 7px;align-items:center;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font-family:inherit;font-size:11.5px;font-weight:500;line-height:1;color:var(--ink3);pointer-events:none;opacity:0;transition:opacity .2s var(--ease)}
+.dock .tabk{top:13px}
+@media (hover:hover) and (pointer:fine){.tabk{display:inline-flex}.fld.q:focus-within .tabk{opacity:1}.fld.q:focus-within .cph{padding-right:72px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

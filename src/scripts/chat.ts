@@ -401,6 +401,48 @@ document.addEventListener('submit', (e) => {
   const raw = inp.value.trim(); if (!raw) { inp.focus(); return; }
   const r = route(raw); ask(r.i, raw, r.ans, r.follow);
 });
+/* ---------------------------------------------------------------- rotating placeholder */
+// The placeholder cycles through real questions and a few classic client requests.
+// Tab, in an empty field, takes whichever one is showing.
+const PRESETS = [
+  'What was hard about iYurek?', 'Make the logo bigger', 'How do you make dense dashboards readable?',
+  'How was this chat built?', 'Can you make it pop?', 'What’s your biggest measurable win?',
+  'Have you led a team?', 'Add more white space', 'What did you change at SimpleTire?',
+  'Do you write code?', 'Use Comic Sans', 'How do you make products accessible?',
+  'Tell me about the HVAC controller app', 'What do colleagues say about you?',
+];
+{
+  let n = -1;
+  const fields = [ask1, ask2].map((inp) => {
+    const f = inp.parentElement as HTMLElement; const ph = $('.cph', f);
+    ph.textContent = inp.placeholder; f.classList.add('rot');
+    return { inp, f, ph };
+  });
+  const show = (text: string) => fields.forEach(({ f, ph }) => {
+    f.classList.toggle('q', n >= 0);
+    if (reduce() || !ph.animate || f.offsetParent === null) { ph.textContent = text; return; }
+    ph.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 160, easing: 'ease-in' })
+      .finished.then(() => {
+        ph.textContent = text;
+        ph.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }, () => { ph.textContent = text; });
+  });
+  if (!reduce()) {
+    window.setInterval(() => {
+      if (document.hidden || fields.some(({ inp }) => inp.value && inp.offsetParent)) return;
+      n = (n + 1) % PRESETS.length; show(PRESETS[n]);
+    }, 3200);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || n < 0) return;
+    const fld = fields.find(({ inp }) => inp === e.target); if (!fld || fld.inp.value) return;
+    e.preventDefault();
+    fld.inp.value = PRESETS[n];
+    fld.inp.setSelectionRange(fld.inp.value.length, fld.inp.value.length);
+    fld.inp.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 document.addEventListener('input', (e) => { if ((e.target as HTMLElement).closest('[data-ask-form]')) syncComposer(); });
 
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
