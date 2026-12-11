@@ -540,6 +540,30 @@ document.addEventListener('keydown', (e) => {
 
 syncTheme();
 hydrate();
+{ // Desktop pages scroll inside <main> (below the header). Keep the keyboard
+  // working before anything is clicked, and restore the position on Back.
+  const pg = document.querySelector<HTMLElement>('body.page > .pg');
+  if (pg) {
+    const inner = () => getComputedStyle(pg).overflowY === 'auto';
+    addEventListener('keydown', (e) => {
+      const a = document.activeElement;
+      if (!inner() || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || (a && a !== document.body)) return;
+      if (lb) return;
+      const h = pg.clientHeight - 48, line = 40;
+      const by: Record<string, number> = { PageDown: h, PageUp: -h, ArrowDown: line, ArrowUp: -line, ' ': e.shiftKey ? -h : h };
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pg.scrollTo({ top: e.key === 'Home' ? 0 : pg.scrollHeight, behavior: reduce() ? 'auto' : 'smooth' }); return; }
+      if (by[e.key] === undefined) return;
+      e.preventDefault(); pg.scrollBy({ top: by[e.key], behavior: reduce() ? 'auto' : 'smooth' });
+    });
+    const key = 'sc:' + location.pathname + location.search;
+    try {
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      const y = sessionStorage.getItem(key);
+      if (y && nav?.type === 'back_forward') pg.scrollTop = Number(y);
+    } catch { /* storage off */ }
+    addEventListener('pagehide', () => { try { sessionStorage.setItem(key, String(pg.scrollTop)); } catch { /* storage off */ } });
+  }
+}
 { // Restore a filter from ?tag= on the work page.
   const tag = new URLSearchParams(location.search).get('tag');
   const chip = tag && [...document.querySelectorAll<HTMLElement>('.fchip')].find((c) => c.dataset.tag === tag);

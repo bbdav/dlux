@@ -669,6 +669,14 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
 /* page mode: always reserve the scrollbar's space, so short pages (a narrow
    filter, an open lightbox) don't shift sideways */
 html:has(body.page){scrollbar-gutter:stable}
+/* desktop: pages scroll beneath the header like the chat does, so the
+   scrollbar starts under the nav instead of running the full window height */
+@media (min-width: 900px){
+ html:has(body.page){scrollbar-gutter:auto}
+ .app.page{height:100vh;height:100dvh;display:grid;grid-template-rows:56px minmax(0,1fr);overflow:hidden}
+ .app.page .top{position:relative}
+ .app.page > .pg{min-height:0;overflow-y:auto;scrollbar-gutter:stable;outline:none}
+}
 /* work filter: view transition for the list only */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-group(.wr){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
