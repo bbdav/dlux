@@ -128,23 +128,17 @@ function start() {
   }
   layer.hidden = false;
   document.documentElement.classList.add('inspecting');
-  // Counts as found only after a real hold, not a passing Alt-Tab.
-  clearTimeout(found);
-  found = window.setTimeout(() => {
-    if (!on) return;
-    if (hint) { const h = hint; hint = null; h.classList.add('out'); setTimeout(() => h.remove(), 400); }
-    try { localStorage.setItem('ins:used', '1'); } catch { /* storage off */ }
-  }, 500);
+  hint?.classList.add('out');
   queue();
 }
 function end() {
   on = false;
   if (layer) { layer.hidden = true; layer.innerHTML = ''; }
   document.documentElement.classList.remove('inspecting');
+  hint?.classList.remove('out');
 }
 
 let hint: HTMLElement | null = null;
-let found = 0;
 
 if (fine.matches) {
   addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; if (on) queue(); }, { passive: true });
@@ -162,16 +156,12 @@ if (fine.matches) {
   addEventListener('blur', () => { spoiled = false; end(); });
   addEventListener('pointerdown', () => { if (on) queue(); });
 
-  // A quiet hint that stays until the inspector has been used once.
-  let used = false;
-  try { used = !!localStorage.getItem('ins:used'); } catch { used = true; }
-  if (!used) {
-    const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
-    hint = document.createElement('div');
-    hint.className = 'inshint'; hint.setAttribute('aria-hidden', 'true');
-    hint.innerHTML = `Hold <kbd>${mac ? '⌥' : 'Alt'}</kbd> to inspect`;
-    setTimeout(() => { if (hint) document.body.appendChild(hint); }, 1200);
-  }
+  // A quiet, permanent hint on wide screens; it steps aside while inspecting.
+  const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+  hint = document.createElement('div');
+  hint.className = 'inshint'; hint.setAttribute('aria-hidden', 'true');
+  hint.innerHTML = `Hold <kbd>${mac ? '⌥' : 'Alt'}</kbd> to inspect`;
+  setTimeout(() => document.body.appendChild(hint!), 1200);
 }
 
 export {};
