@@ -663,4 +663,7 @@ html{background:#F3F3F1}html:has(body.dark){background:#0F0F0E}
  .dock{padding:8px 12px 12px}
  .card .go{padding:0 4px;background:transparent}
 }
+.cards.nonum .card{grid-template-columns:64px minmax(0,1fr) auto}.cards.nonum .cn{display:none}
+.pcard .th{display:grid;place-items:center;background:var(--sunken);color:var(--ink2)}
+@media (max-width: 899px){.pcard .th{width:56px;height:40px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

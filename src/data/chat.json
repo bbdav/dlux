@@ -30,7 +30,10 @@
     1,
     2
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
   },
   {
    "label": "Design systems",
@@ -138,7 +141,11 @@
     5,
     6
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "about",
+    "resume"
+   ]
   },
   {
    "label": "Résumé",
@@ -172,7 +179,10 @@
     7,
     1
    ],
-   "panel": "quotes"
+   "panel": "quotes",
+   "pages": [
+    "about"
+   ]
   },
   {
    "label": "Contact",
@@ -217,7 +227,10 @@
     1,
     7
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "about"
+   ]
   },
   {
    "label": "Not found",
@@ -269,7 +282,10 @@
     15,
     24
    ],
-   "panel": "beliefs"
+   "panel": "beliefs",
+   "pages": [
+    "about"
+   ]
   },
   {
    "label": "Skills",
@@ -286,7 +302,11 @@
     24,
     1
    ],
-   "panel": "skills"
+   "panel": "skills",
+   "pages": [
+    "about",
+    "resume"
+   ]
   },
   {
    "label": "Research",
@@ -318,7 +338,10 @@
     3,
     13
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "about"
+   ]
   },
   {
    "label": "iYurek",
@@ -481,7 +504,10 @@
     16,
     14
    ],
-   "panel": "ai"
+   "panel": "ai",
+   "pages": [
+    "about"
+   ]
   },
   {
    "label": "All projects",
@@ -498,7 +524,10 @@
     3,
     1
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "work"
+   ]
   },
   {
    "label": "Leadership",
@@ -515,7 +544,10 @@
     13,
     1
    ],
-   "panel": ""
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
   },
   {
    "label": "Location",

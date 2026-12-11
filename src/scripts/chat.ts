@@ -5,7 +5,7 @@ import spin from '../data/spin.svg?raw';
 import { hydrate, copy, announce } from './ui';
 import { makeRouter } from './route';
 
-type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string };
+type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string; pages?: string[] };
 type Case = { title: string; client: string; year: string; thumb: string; i: number };
 type Data = { answers: Answer[]; chips: Record<string, string>; order: string[]; cases: Record<string, Case> };
 type Seg = { w: string } | { c: string; post: string };
@@ -32,6 +32,13 @@ const ask1 = $<HTMLInputElement>('#ask'), ask2 = $<HTMLInputElement>('#ask2');
 const dnote = $('#dnote'), live = $('#live');
 const HOME_TITLE = document.title;
 const NAV: Record<string, string> = { work: 'All work', about: 'About', resume: 'Résumé', contact: 'Contact' };
+// Site pages an answer can point to, shown as cards beside the case studies.
+const PAGES: Record<string, { t: string; m: string; i: keyof typeof icons }> = {
+  about: { t: 'About me', m: 'Background, how I work, AI, research and references', i: 'doc' },
+  resume: { t: 'Résumé', m: 'Experience since 2012 and education', i: 'doc' },
+  work: { t: 'All work', m: 'Eight case studies, filterable by kind', i: 'panel' },
+  contact: { t: 'Contact', m: 'Email, LinkedIn and where I’m based', i: 'mail' },
+};
 
 let turns: Turn[] = [];
 let timers: number[] = [];
@@ -171,12 +178,15 @@ function settle(t: Turn) {
       hydrate(t.amsg);
     }
   }
-  if (t.order.length) {
-    add(`<div class="cards rise">${t.order.map((slug, j) => {
-      const c = D.cases[slug]; const on = pane_key === slug;
-      return `<a class="card" href="${caseUrl(slug)}" data-pane="${slug}" data-on="${on}"><span class="cn">${j + 1}</span><span class="th"><img src="${c.thumb}" alt="" width="64" height="44" loading="lazy" decoding="async"></span><span class="ct"><span class="tt">${esc(c.title)}</span><span class="mt">Case study · ${esc(c.client)}, ${c.year}</span></span><span class="go"><span>${on ? 'Close' : 'Read'}</span>${I('chevR', 15)}</span></a>`;
-    }).join('')}</div>`);
-  }
+  const go = (on: boolean) => `<span class="go"><span>${on ? 'Close' : 'Read'}</span>${I('chevR', 15)}</span>`;
+  const cards = t.order.map((slug, j) => {
+    const c = D.cases[slug]; const on = pane_key === slug;
+    return `<a class="card" href="${caseUrl(slug)}" data-pane="${slug}" data-on="${on}"${on ? ' aria-current="true"' : ''}><span class="cn">${j + 1}</span><span class="th"><img src="${c.thumb}" alt="" width="64" height="44" loading="lazy" decoding="async"></span><span class="ct"><span class="tt">${esc(c.title)}</span><span class="mt">Case study · ${esc(c.client)}, ${c.year}</span></span>${go(on)}</a>`;
+  }).concat((d.pages ?? []).filter((k) => PAGES[k]).map((k) => {
+    const g = PAGES[k]; const on = pane_key === k;
+    return `<a class="card pcard" href="/${k}/" data-pane="${k}" data-on="${on}"${on ? ' aria-current="true"' : ''}><span class="cn" aria-hidden="true"></span><span class="th">${I(g.i, 18)}</span><span class="ct"><span class="tt">${esc(g.t)}</span><span class="mt">Page · ${esc(g.m)}</span></span>${go(on)}</a>`;
+  }));
+  if (cards.length) add(`<div class="cards rise${t.order.length ? '' : ' nonum'}">${cards.join('')}</div>`);
   add(`<div class="tools"><button class="ib copyAns" type="button" aria-label="Copy answer" title="Copy answer">${I('copy', 15)}</button></div>`);
   const follow = t.follow.map((j) => [j, D.chips[String(j)] || 'Tell me about ' + (D.answers[j]?.label ?? '')] as const);
   add(`<div class="follow rise"><span class="h" id="fh${turns.indexOf(t)}">Ask next</span><div role="group" aria-labelledby="fh${turns.indexOf(t)}">${follow.map(([j, l]) => `<button class="sug" type="button" data-k="${j}">${I('arrowR', 15)}<span>${esc(l)}</span></button>`).join('')}</div></div>`);
