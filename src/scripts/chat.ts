@@ -3,7 +3,7 @@
 import icons from '../data/icons.json';
 import spin from '../data/spin.svg?raw';
 import { hydrate, copy, announce } from './ui';
-import { makeRouter } from './route';
+import { makeRouter, NOT_FOUND } from './route';
 
 type Answer = { label: string; q: string; a: string; reads: string[][]; f: number[]; panel: string; pages?: string[]; fx?: 'logo' | 'pop' | 'space' | 'comic' };
 type Case = { title: string; client: string; year: string; thumb: string; i: number };
@@ -16,6 +16,7 @@ type Turn = {
   shown: number; readStep: number;
   el: HTMLElement; amsg: HTMLElement; ans: HTMLElement; reads: HTMLElement;
   fxAt?: number; fxHold?: boolean;
+  ai?: boolean; saved?: boolean;
 };
 
 const D: Data = JSON.parse(document.getElementById('chat-data')!.textContent!);
@@ -171,7 +172,9 @@ function settle(t: Turn) {
   t.amsg.dataset.settled = '1';
   const d = D.answers[t.i];
   const add = (html: string) => t.amsg.insertAdjacentHTML('beforeend', html);
-  if (d.panel) {
+  if (t.ai) add('<p class="aiby rise">Written by Claude from this site’s case studies, résumé and references. It can be wrong; email me to check anything.</p>');
+  else if (t.saved) add('<p class="aiby rise">I’ve saved the question, anonymously, so I can write a proper answer.</p>');
+  if (d.panel && !t.ai) {
     const tpl = document.getElementById('t-' + d.panel) as HTMLTemplateElement | null;
     if (tpl) {
       const n = tpl.content.cloneNode(true) as DocumentFragment;
@@ -269,7 +272,18 @@ function activate() {
   $('.newchat').hidden = false;
 }
 
-function ask(i: number, asked?: string, ans?: string, follow?: number[]) {
+// Unmatched questions go to /api/ask, which may answer with Claude (see functions/api/ask.ts).
+type Ai = { a: string | null; saved: boolean };
+async function askAi(q: string): Promise<Ai> {
+  try {
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }), signal: AbortSignal.timeout(28000) });
+    if (!r.ok) return { a: null, saved: false };
+    const j = await r.json() as { a?: unknown; saved?: unknown };
+    return { a: typeof j.a === 'string' && j.a ? j.a : null, saved: j.saved === true };
+  } catch { return { a: null, saved: false }; }
+}
+
+function ask(i: number, asked?: string, ans?: string, follow?: number[], pending?: Promise<Ai>) {
   clear();
   // Freeze anything still running in an earlier turn.
   turns.forEach((x) => {
@@ -291,15 +305,25 @@ function ask(i: number, asked?: string, ans?: string, follow?: number[]) {
   if (fromEntry && document.activeElement === ask1) ask2.focus({ preventScroll: true });
   body.classList.remove('is-focus'); syncFocusBtn();
   live.textContent = '';
+  const wait = d.reads.length ? 380 * d.reads.length + 240 : 240;
+  // Swap in the AI answer once it arrives, unless the visitor has moved on.
+  const apply = (r: Ai) => {
+    if (t !== last() || t.phase === 'stopped' || t.phase === 'done') return false;
+    t.saved = r.saved;
+    if (r.a) { const p = parse(r.a); t.segs = p.segs; t.order = p.order; t.ai = true; }
+    return true;
+  };
   if (reduce()) {
-    t.readStep = d.reads.length; t.phase = 'done';
-    renderReads(t); streamTo(t, segs.length); settle(t); syncComposer();
+    const fin = () => { t.readStep = d.reads.length; t.phase = 'done'; renderReads(t); streamTo(t, t.segs.length); settle(t); syncComposer(); };
+    if (pending) { renderReads(t); syncComposer(); pending.then((r) => apply(r) && fin()); } else fin();
     return;
   }
   renderReads(t); syncComposer();
   requestAnimationFrame(() => keep(t.reads.lastElementChild || t.el));
-  d.reads.forEach((_, k) => timers.push(window.setTimeout(() => { t.readStep = k + 1; renderReads(t); keep(t.reads.lastElementChild); }, 380 * (k + 1))));
-  timers.push(window.setTimeout(stream, d.reads.length ? 380 * d.reads.length + 240 : 240));
+  // While Claude is asked, the source row keeps its spinner.
+  if (!pending) d.reads.forEach((_, k) => timers.push(window.setTimeout(() => { t.readStep = k + 1; renderReads(t); keep(t.reads.lastElementChild); }, 380 * (k + 1))));
+  if (pending) Promise.all([pending, new Promise((ok) => setTimeout(ok, wait))]).then(([r]) => { if (apply(r)) stream(); });
+  else timers.push(window.setTimeout(stream, wait));
 }
 
 function newChat() {
@@ -399,7 +423,7 @@ document.addEventListener('submit', (e) => {
   if (busy()) { stop(); return; }
   const inp = f.querySelector<HTMLInputElement>('input')!;
   const raw = inp.value.trim(); if (!raw) { inp.focus(); return; }
-  const r = route(raw); ask(r.i, raw, r.ans, r.follow);
+  const r = route(raw); ask(r.i, raw, r.ans, r.follow, r.i === NOT_FOUND ? askAi(raw) : undefined);
 });
 /* ---------------------------------------------------------------- rotating placeholder */
 // The placeholder cycles through real questions and a few classic client requests.

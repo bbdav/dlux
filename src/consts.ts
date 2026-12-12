@@ -13,7 +13,7 @@ export const SITE = {
     'David Babijaev, senior product designer. Twenty years of research-led design for dense B2B software, design systems and AI products.',
   author: 'David Babijaev',
   locale: 'en_CA',
-  ogImage: '/og-default.png',
+  ogImage: '/og.png',
   email: 'contact@dlux.ca',
   location: 'Bradford, ON · Greater Toronto Area',
 } as const;

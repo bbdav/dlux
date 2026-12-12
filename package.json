@@ -7,11 +7,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "node scripts/ground.mjs && astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@astrojs/mdx": "^4.3.0",
     "@astrojs/sitemap": "^3.4.0",
     "astro": "^5.13.0",
