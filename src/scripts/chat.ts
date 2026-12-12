@@ -46,10 +46,8 @@ let turns: Turn[] = [];
 let timers: number[] = [];
 let iv = 0;
 let pane_key = '';
-// The suggestion the placeholder is showing. Touch screens have no Tab key,
-// so there an empty field's send button asks it instead.
+// The suggestion the placeholder is showing.
 let preset = '';
-const touch = () => !matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 /* ---------------------------------------------------------------- routing a typed question */
 const route = makeRouter(D.answers, Object.keys(D.chips).map(Number));
@@ -104,9 +102,8 @@ function syncComposer() {
   body.classList.toggle('busy', b);
   [ask1, ask2].forEach((inp) => {
     const btn = inp.form!.querySelector<HTMLButtonElement>('.send')!;
-    const sug = !inp.value.trim() && touch() ? preset : '';
-    btn.dataset.off = b || inp.value.trim() || sug ? 'false' : 'true';
-    btn.setAttribute('aria-label', b ? 'Stop the answer' : sug ? `Ask: ${sug}` : 'Send question');
+    btn.dataset.off = b || inp.value.trim() ? 'false' : 'true';
+    btn.setAttribute('aria-label', b ? 'Stop the answer' : 'Send question');
   });
   dnote.textContent = b ? 'Answering from my case studies…' : 'Answers come only from my case studies, résumé and references';
 }
@@ -427,12 +424,13 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   if (busy()) { stop(); return; }
   const inp = f.querySelector<HTMLInputElement>('input')!;
-  const raw = inp.value.trim() || (touch() ? preset : ''); if (!raw) { inp.focus(); return; }
+  const raw = inp.value.trim(); if (!raw) { inp.focus(); return; }
   const r = route(raw); ask(r.i, raw, r.ans, r.follow, r.i === NOT_FOUND ? askAi(raw) : undefined);
 });
 /* ---------------------------------------------------------------- rotating placeholder */
 // The placeholder cycles through real questions and a few classic client requests.
-// Tab, in an empty field, takes whichever one is showing; on touch screens, the send button does.
+// Tab, in an empty field, takes whichever one is showing. Touch screens have no Tab key,
+// so there a small Use button in the field does the same.
 const PRESETS = [
   'What did you design for iYurek?', 'Make the logo bigger', 'How do you make dense dashboards readable?',
   'How was this chat built?', 'Can you make it pop?', 'What’s your biggest measurable win?',
@@ -443,12 +441,15 @@ const PRESETS = [
 {
   let n = -1;
   const fields = [ask1, ask2].map((inp) => {
-    const f = inp.parentElement as HTMLElement; const ph = $('.cph', f);
+    const f = inp.parentElement as HTMLElement; const ph = $('.cph', f); const use = $<HTMLButtonElement>('.usek', f);
     ph.textContent = inp.placeholder; f.classList.add('rot');
-    return { inp, f, ph };
+    return { inp, f, ph, use };
   });
   // The send button follows the text the visitor can actually see.
-  const set = (ph: HTMLElement, text: string) => { ph.textContent = text; if (preset !== text) { preset = text; syncComposer(); } };
+  const set = (ph: HTMLElement, text: string) => {
+    ph.textContent = text; preset = text;
+    fields.forEach(({ use }) => use.setAttribute('aria-label', `Use suggestion: ${text}`));
+  };
   const show = (text: string) => fields.forEach(({ f, ph }) => {
     f.classList.toggle('q', n >= 0);
     if (reduce() || !ph.animate || f.offsetParent === null) { set(ph, text); return; }
@@ -464,14 +465,19 @@ const PRESETS = [
       n = (n + 1) % PRESETS.length; show(PRESETS[n]);
     }, 3200);
   }
+  const take = (inp: HTMLInputElement) => {
+    inp.value = preset;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  };
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || n < 0) return;
     const fld = fields.find(({ inp }) => inp === e.target); if (!fld || fld.inp.value) return;
     e.preventDefault();
-    fld.inp.value = PRESETS[n];
+    take(fld.inp);
     fld.inp.setSelectionRange(fld.inp.value.length, fld.inp.value.length);
-    fld.inp.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  // Fills the field without focusing it, so the keyboard doesn't jump up; the send button lights.
+  fields.forEach(({ inp, use }) => use.addEventListener('click', () => { if (n >= 0 && !inp.value) take(inp); }));
 }
 
 document.addEventListener('input', (e) => { if ((e.target as HTMLElement).closest('[data-ask-form]')) syncComposer(); });

@@ -753,5 +753,9 @@ html.inspecting,html.inspecting *{cursor:crosshair!important}
 .fld:not(.rot) .cph,.fld input:not(:placeholder-shown) ~ .cph,.fld input:not(:placeholder-shown) ~ .tabk{visibility:hidden}
 .tabk{position:absolute;right:16px;top:17px;display:none;height:22px;padding:0 7px;align-items:center;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font-family:inherit;font-size:11.5px;font-weight:500;line-height:1;color:var(--ink3);pointer-events:none;opacity:0;transition:opacity .2s var(--ease)}
 .dock .tabk{top:13px}
+.usek{position:absolute;right:12px;top:12px;display:none;height:32px;padding:0 14px;align-items:center;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font-size:13px;font-weight:500;color:var(--ink2)}
+.dock .usek{top:9px}
+.fld input:not(:placeholder-shown) ~ .usek{visibility:hidden}
+@media (hover:none),(pointer:coarse){.fld.q .usek{display:inline-flex}.fld.q .cph{padding-right:80px}}
 @media (hover:hover) and (pointer:fine){.tabk{display:inline-flex}.fld.q:focus-within .tabk{opacity:1}.fld.q:focus-within .cph{padding-right:72px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
