@@ -800,7 +800,7 @@
   {
    "label": "Work authorization",
    "q": "Are you authorized to work?",
-   "a": "I’m a Canadian citizen based in Canada, so there’s nothing to sponsor for Canadian work. For US teams I work remotely from Canada as a contractor, which is how I work with US clients.",
+   "a": "I’m a Canadian citizen based in Canada, so there’s nothing to sponsor. I work remotely through Toptal with clients around the world, US companies included. For a direct US client I’m a foreign contractor, so I fill in a W-8BEN rather than needing a US work visa.",
    "reads": [
     [
      "Read",
@@ -829,8 +829,8 @@
   },
   {
    "label": "Tools",
-   "q": "Do you use Jira?",
-   "a": "Yes, Jira most often, and Linear on some teams. I work in whatever the team already uses for tickets and specs, so design work lands where engineers are looking.",
+   "q": "What tools do you use for tickets and docs?",
+   "a": "Yes. Jira most often, and also Linear, Notion and Confluence. Every client has its own setup, so I learn whatever the team already uses and work inside it, so design work lands where engineers are looking.",
    "reads": [],
    "f": [
     14,

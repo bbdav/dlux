@@ -20,9 +20,9 @@ const QUIPS = {
 // A multi-word phrase counts more than a single word.
 const INTENTS: [number, string[]][] = [
   [AVAIL, ['when can you start', 'start date', 'how soon', 'notice period', 'notice', 'full time', 'permanent', 'permanent role', 'why are you leaving', 'why leave', 'why did you leave', 'why do you want to leave', 'why are you looking', 'reason for leaving', 'part time', 'new role', 'next role', 'ideal role', 'looking for a new role']],
-  [AUTH, ['visa', 'sponsorship', 'sponsor', 'work permit', 'authorized', 'authorised', 'authorization', 'authorisation', 'citizen', 'citizenship', 'green card', 'legally']],
+  [AUTH, ['w9', 'w 9', 'w8', 'w 8', 'w8ben', 'w 8ben', 'tax form', 'visa', 'sponsorship', 'sponsor', 'work permit', 'authorized', 'authorised', 'authorization', 'authorisation', 'citizen', 'citizenship', 'green card', 'legally']],
   [WEAK, ['weakness', 'weaknesses', 'failure', 'failures', 'failed', 'mistake', 'mistakes', 'didnt go well', 'did not go well', 'went wrong']],
-  [TOOLS, ['jira', 'linear', 'ticket', 'tickets', 'ticketing', 'project management tool']],
+  [TOOLS, ['jira', 'linear', 'notion', 'confluence', 'miro', 'asana', 'trello', 'clickup', 'monday com', 'ticket', 'tickets', 'ticketing', 'project management tool']],
   [FINTECH, ['fintech', 'finance', 'financial', 'bank', 'banks', 'banking', 'rbc', 'royal bank', 'investing', 'digital investing', 'wealth']],
   [INDUSTRIES, ['industries', 'industry', 'domains', 'sectors', 'verticals', 'healthcare', 'health care', 'hospital', 'hospitals', 'medical', 'which industries', 'what industries']],
   [ZOOMINFO, ['zoominfo', 'zoom info', 'zi workflows']],
@@ -125,8 +125,6 @@ function score(q: string[], table: Compiled) {
 }
 
 const has = (q: string[], words: string[]) => words.some((w) => q.includes(w));
-// Topics with nothing written yet. Better an honest "not written" than a near miss.
-const UNWRITTEN = ['confluence', 'notion', 'miro', 'asana', 'trello', 'clickup', 'monday com'];
 
 export function makeRouter(answers: Answer[], chipped: number[]) {
   // A tiny TF-IDF over each answer's own words, for questions the phrase lists miss.
@@ -153,17 +151,16 @@ export function makeRouter(answers: Answer[], chipped: number[]) {
     if (has(q, ['logo']) && has(q, ['bigger', 'larger', 'big', 'huge', 'bolder', 'increase', 'enlarge', 'scale'])) return { i: LOGO };
     if (has(q, ['pop', 'pops', 'poppy', 'zing', 'pizzazz', 'snazzy', 'jazz']) && q.length <= 7) return { i: POP };
     if (['white space', 'whitespace', 'more space', 'more padding', 'breathing room', 'negative space', 'more air'].some(phrase) && has(q, ['more', 'add', 'need', 'increase', 'bigger'])) return { i: SPACE };
-    const unwritten = UNWRITTEN.some(phrase);
-    const [best, sc] = unwritten ? [-1, 0] as const : score(q, C_INTENTS);
+    const [best, sc] = score(q, C_INTENTS);
     const [pb, ps] = score(q, C_PROJECTS);
     const about = ['tell me about', 'about the', 'what is', 'what was', 'walk me through', 'more about', 'show me', 'explain', 'how did you', 'what did you'].some(phrase);
     // A named project wins: its answer covers that project's research, results and process.
     // Only contact and rates questions stay general.
-    if (!unwritten && pb >= 0 && (best < 0 || about || ps >= sc || ![7, RATES].includes(best))) return { i: pb };
+    if (pb >= 0 && (best < 0 || about || ps >= sc || ![7, RATES].includes(best))) return { i: pb };
     if (best >= 0 && sc >= 1) return { i: best };
     if (q.length <= 4 && has(q, ['hi', 'hello', 'hey', 'yo', 'hiya', 'howdy', 'shalom', 'privet', 'sup', 'morning', 'evening', 'greeting'])) return { i: HELLO };
     const sim = similar(q);
-    if (!unwritten && sim[0] && sim[0][1] >= 2.2) return { i: sim[0][0] };
+    if (sim[0] && sim[0][1] >= 2.2) return { i: sim[0][0] };
     const follow = sim.filter(([i, s]) => s > 0 && chipped.includes(i)).slice(0, 3).map(([i]) => i);
     for (const d of [0, 3, 7]) if (follow.length < 3 && !follow.includes(d)) follow.push(d);
     return { i: NOT_FOUND, follow };
