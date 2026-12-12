@@ -552,7 +552,7 @@
   {
    "label": "Location",
    "q": "Are you open to relocating?",
-   "a": "I’m not relocating for work. I’m based in Bradford, in the Greater Toronto Area, on Eastern Time.",
+   "a": "I’m not relocating for work. I’m based in Bradford, in the Greater Toronto Area, on Eastern Time, and much of my recent work has been remote, for teams like ZoomInfo and SimpleTire.",
    "reads": [
     [
      "Read",
@@ -689,6 +689,95 @@
     7
    ],
    "panel": ""
+  },
+  {
+   "label": "Fintech",
+   "q": "Have you worked in fintech?",
+   "a": "Yes, twice. At RBC I designed on Digital Investing products as a contract senior product designer, inside the bank’s enterprise design organization, within a bank-grade design system and compliance constraints. More recently I designed iYurek [[iyurek]], an AI-powered trading-intelligence platform, carried from desktop dashboards to the phone.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ],
+    [
+     "Read",
+     "iyurek.mdx",
+     "590 words"
+    ]
+   ],
+   "f": [
+    16,
+    2,
+    6
+   ],
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
+  },
+  {
+   "label": "Industries",
+   "q": "What industries have you worked in?",
+   "a": "A wide range: collision repair and insurance at OEC, sales intelligence at ZoomInfo, content management at Agility CMS [[agility-plenum]], e-commerce at SimpleTire [[simpletire]], banking at RBC, ad tech and publishing at Insticator [[insticator-portal]], commercial HVAC and IoT [[hvac-controller]], access control at dormakaba, and supply chain for hospitals and distributors at Tecsys. On the side, fintech with iYurek [[iyurek]] and social with MAI Social [[mai-social]].",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    5,
+    2,
+    25
+   ],
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
+  },
+  {
+   "label": "ZoomInfo",
+   "q": "What did you do at ZoomInfo?",
+   "a": "A contract in the second half of 2024 on ZI Workflows, designing the data table and filtering experience that sales and revenue operations teams use every day, inside a mature design system with high power-user expectations.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    2,
+    1,
+    5
+   ],
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
+  },
+  {
+   "label": "Tecsys",
+   "q": "What did you do at Tecsys?",
+   "a": "Five and a half years, from 2012 to 2018, as UX/UI designer on supply chain and warehouse management software for hospitals, distributors and third-party logistics providers. I built and maintained the design system used across the product line.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    1,
+    34,
+    5
+   ],
+   "panel": "",
+   "pages": [
+    "resume"
+   ]
   }
  ],
  "chips": {
