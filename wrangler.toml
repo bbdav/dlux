@@ -1,0 +1,10 @@
+# Cloudflare Pages settings for dlux.ca, read at every deploy.
+# Secrets such as ANTHROPIC_API_KEY stay in the dashboard, never here.
+name = "dlux"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+# Unanswered chat questions, read by functions/api/ask.ts as env.ASKS.
+[[kv_namespaces]]
+binding = "ASKS"
+id = "7f8c6b6d294c4c438c29d10be2877122"
