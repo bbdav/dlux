@@ -9,7 +9,7 @@ type Answer = { label: string; q: string; a: string };
 export const NOT_FOUND = 11;
 const HELLO = 10, AGE = 8, RUDE = 9, RATES = 12;
 // Classic client feedback, answered with a visual gag (see fx in chat.ts).
-const LOGO = 30, POP = 31, SPACE = 32, COMIC = 33, CODE = 34, CHAT = 35, FINTECH = 36, INDUSTRIES = 37, ZOOMINFO = 38, TECSYS = 39;
+const LOGO = 30, POP = 31, SPACE = 32, COMIC = 33, CODE = 34, CHAT = 35, FINTECH = 36, INDUSTRIES = 37, ZOOMINFO = 38, TECSYS = 39, AVAIL = 40, AUTH = 41, WEAK = 42, TOOLS = 43;
 
 const QUIPS = {
   age: ['A designer never reveals their age, only their years of experience: more than twenty.', 'Old enough to have designed for 1024 by 768. Young enough to still argue about corner radii.', 'My age is under NDA. My experience isn’t: twenty years and nine companies.'],
@@ -19,6 +19,10 @@ const QUIPS = {
 // Phrases are written plainly; they are normalised and stemmed like the question.
 // A multi-word phrase counts more than a single word.
 const INTENTS: [number, string[]][] = [
+  [AVAIL, ['when can you start', 'start date', 'how soon', 'notice period', 'notice', 'full time', 'permanent', 'permanent role', 'why are you leaving', 'why leave', 'why did you leave', 'why do you want to leave', 'why are you looking', 'reason for leaving', 'part time', 'new role', 'next role', 'ideal role', 'looking for a new role']],
+  [AUTH, ['visa', 'sponsorship', 'sponsor', 'work permit', 'authorized', 'authorised', 'authorization', 'authorisation', 'citizen', 'citizenship', 'green card', 'legally']],
+  [WEAK, ['weakness', 'weaknesses', 'failure', 'failures', 'failed', 'mistake', 'mistakes', 'didnt go well', 'did not go well', 'went wrong']],
+  [TOOLS, ['jira', 'linear', 'ticket', 'tickets', 'ticketing', 'project management tool']],
   [FINTECH, ['fintech', 'finance', 'financial', 'bank', 'banks', 'banking', 'rbc', 'royal bank', 'investing', 'digital investing', 'wealth']],
   [INDUSTRIES, ['industries', 'industry', 'domains', 'sectors', 'verticals', 'healthcare', 'health care', 'hospital', 'hospitals', 'medical', 'which industries', 'what industries']],
   [ZOOMINFO, ['zoominfo', 'zoom info', 'zi workflows']],
@@ -34,7 +38,7 @@ const INTENTS: [number, string[]][] = [
   [5, ['resume', 'cv', 'pdf', 'download', 'where have you worked', 'where did you work', 'where else have you worked', 'work history', 'employment history', 'job history', 'work experience', 'past jobs', 'previous jobs', 'previous roles', 'companies', 'employers', 'jobs']],
   [4, ['background', 'education', 'experience', 'career', 'study', 'studied', 'school', 'degree', 'university', 'technion', 'years', 'how long', 'history', 'who are you', 'about you', 'about yourself', 'yourself', 'introduce', 'bio', 'your story', 'who is david', 'languages', 'speak', 'hebrew', 'russian', 'english', 'where are you', 'where are you based', 'where do you live', 'where are you from', 'location', 'located', 'live', 'based', 'toronto', 'canada', 'bradford', 'gta', 'toptal', 'top 3', 'seniority', 'senior', 'why should we hire you', 'why should i hire you', 'why hire you', 'what makes you different', 'stand out', 'unique']],
   [6, ['recommendation', 'recommend', 'reference', 'testimonial', 'review', 'people say', 'others say', 'colleagues say', 'say about you', 'think of you', 'think about you', 'colleague', 'coworker', 'co worker', 'managers say', 'what do people think', 'reputation', 'work with you', 'worked with you', 'working with you', 'like to work with', 'feedback about you', 'endorsement']],
-  [7, ['contact', 'email', 'e mail', 'mail', 'reach you', 'reach', 'get in touch', 'touch', 'hire', 'hiring', 'hire you', 'available', 'availability', 'open to', 'looking for work', 'looking for a job', 'job search', 'new role', 'opportunity', 'call', 'phone', 'linkedin', 'dribbble', 'medium', 'talk', 'meet', 'freelance', 'contract', 'connect', 'interview you', 'schedule', 'calendar', 'book', 'looking for', 'what are you looking for']],
+  [7, ['contact', 'email', 'e mail', 'mail', 'reach you', 'reach', 'get in touch', 'touch', 'hire', 'hiring', 'hire you', 'available', 'availability', 'open to', 'looking for work', 'looking for a job', 'job search', 'opportunity', 'call', 'phone', 'linkedin', 'dribbble', 'medium', 'talk', 'meet', 'freelance', 'contract', 'connect', 'interview you', 'schedule', 'calendar', 'book', 'looking for', 'what are you looking for']],
   [RATES, ['salary', 'compensation', 'hourly', 'your rate', 'your rates', 'day rate', 'hourly rate', 'how much do you charge', 'how much', 'charge', 'pay', 'paid', 'price', 'pricing', 'fee', 'fees', 'expectations', 'budget', 'cost to hire']],
   [13, ['prioritize', 'prioritise', 'prioritization', 'priorities', 'trade offs', 'tradeoffs', 'how do you work', 'how you work', 'process', 'your process', 'design process', 'approach', 'principle', 'philosophy', 'belief', 'values', 'work style', 'working style', 'way of working', 'collaborate', 'collaboration', 'with developers', 'with engineers', 'handoff', 'hand off', 'stakeholders', 'team', 'teamwork', 'mindset']],
   [14, ['skills', 'skill', 'tools', 'tool', 'software', 'what do you use', 'figma', 'sketch', 'adobe', 'xd', 'react', 'typescript', 'tailwind', 'astro', 'framer', 'prototype', 'prototyping', 'stack', 'strength', 'strengths', 'good at', 'expertise', 'expert in', 'specialty', 'specialise', 'specialize', 'capabilities', 'what can you do', 'what do you do', 'kind of designer', 'type of designer', 'what kind of design', 'ux', 'ui', 'ux ui', 'ui ux', 'product designer', 'mobile', 'ios', 'android', 'app design', 'apps', 'startup', 'startups']],
@@ -122,7 +126,7 @@ function score(q: string[], table: Compiled) {
 
 const has = (q: string[], words: string[]) => words.some((w) => q.includes(w));
 // Topics with nothing written yet. Better an honest "not written" than a near miss.
-const UNWRITTEN = ['why are you leaving', 'why leave', 'why did you leave', 'why do you want to leave', 'why are you looking', 'reason for leaving', 'visa', 'sponsorship', 'sponsor', 'work permit', 'authorized to work', 'authorised to work', 'work authorization', 'citizen', 'citizenship', 'weakness', 'weaknesses', 'failure', 'failures', 'failed', 'mistake', 'mistakes', 'didnt go well', 'did not go well', 'went wrong', 'jira', 'confluence', 'linear', 'notion', 'miro', 'asana'];
+const UNWRITTEN = ['confluence', 'notion', 'miro', 'asana', 'trello', 'clickup', 'monday com'];
 
 export function makeRouter(answers: Answer[], chipped: number[]) {
   // A tiny TF-IDF over each answer's own words, for questions the phrase lists miss.

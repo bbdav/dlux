@@ -187,7 +187,7 @@
   {
    "label": "Contact",
    "q": "How do I reach you?",
-   "a": "Email is fastest. I’m available now for senior product design roles, and I take select Toptal contract work. A line about the product and the team is plenty to start.",
+   "a": "Email is fastest. I’m taking on freelance and part-time product design work, directly or through Toptal, and I can start with two weeks’ notice. A line about the product and the team is plenty to start.",
    "reads": [],
    "f": [
     5,
@@ -253,7 +253,7 @@
   {
    "label": "Rates",
    "q": "",
-   "a": "Rates and salary depend on the role, so I’d rather talk about it directly than put a number on a website. Email is the fastest way.",
+   "a": "Rates depend on the scope and the hours, so I’d rather talk about it directly than put a number on a website. Email is the fastest way.",
    "reads": [
     [
      "Searched",
@@ -778,6 +778,66 @@
    "pages": [
     "resume"
    ]
+  },
+  {
+   "label": "Availability",
+   "q": "When can you start?",
+   "a": "I’m not looking for a permanent role right now. I’m taking on freelance and part-time product design work, remotely on Eastern Time, and I can start with two weeks’ notice.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    7,
+    27,
+    12
+   ],
+   "panel": "contact"
+  },
+  {
+   "label": "Work authorization",
+   "q": "Are you authorized to work?",
+   "a": "I’m a Canadian citizen based in Canada, so there’s nothing to sponsor for Canadian work. For US teams I work remotely from Canada as a contractor, which is how I work with US clients.",
+   "reads": [
+    [
+     "Read",
+     "resume.pdf",
+     "2 pages"
+    ]
+   ],
+   "f": [
+    27,
+    40,
+    7
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Weakness",
+   "q": "What’s a weakness you’ve worked on?",
+   "a": "Early in my career I got attached to my own ideas, and it led to disagreements with product teammates. Nothing major, but I learned that’s not the way. Now I bring ideas to the team as options to test, not positions to defend.",
+   "reads": [],
+   "f": [
+    13,
+    3,
+    26
+   ],
+   "panel": ""
+  },
+  {
+   "label": "Tools",
+   "q": "Do you use Jira?",
+   "a": "Yes, Jira most often, and Linear on some teams. I work in whatever the team already uses for tickets and specs, so design work lands where engineers are looking.",
+   "reads": [],
+   "f": [
+    14,
+    34,
+    13
+   ],
+   "panel": ""
   }
  ],
  "chips": {
