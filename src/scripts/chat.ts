@@ -46,6 +46,10 @@ let turns: Turn[] = [];
 let timers: number[] = [];
 let iv = 0;
 let pane_key = '';
+// The suggestion the placeholder is showing. Touch screens have no Tab key,
+// so there an empty field's send button asks it instead.
+let preset = '';
+const touch = () => !matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 /* ---------------------------------------------------------------- routing a typed question */
 const route = makeRouter(D.answers, Object.keys(D.chips).map(Number));
@@ -100,8 +104,9 @@ function syncComposer() {
   body.classList.toggle('busy', b);
   [ask1, ask2].forEach((inp) => {
     const btn = inp.form!.querySelector<HTMLButtonElement>('.send')!;
-    btn.dataset.off = b || inp.value.trim() ? 'false' : 'true';
-    btn.setAttribute('aria-label', b ? 'Stop the answer' : 'Send question');
+    const sug = !inp.value.trim() && touch() ? preset : '';
+    btn.dataset.off = b || inp.value.trim() || sug ? 'false' : 'true';
+    btn.setAttribute('aria-label', b ? 'Stop the answer' : sug ? `Ask: ${sug}` : 'Send question');
   });
   dnote.textContent = b ? 'Answering from my case studies…' : 'Answers come only from my case studies, résumé and references';
 }
@@ -422,12 +427,12 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
   if (busy()) { stop(); return; }
   const inp = f.querySelector<HTMLInputElement>('input')!;
-  const raw = inp.value.trim(); if (!raw) { inp.focus(); return; }
+  const raw = inp.value.trim() || (touch() ? preset : ''); if (!raw) { inp.focus(); return; }
   const r = route(raw); ask(r.i, raw, r.ans, r.follow, r.i === NOT_FOUND ? askAi(raw) : undefined);
 });
 /* ---------------------------------------------------------------- rotating placeholder */
 // The placeholder cycles through real questions and a few classic client requests.
-// Tab, in an empty field, takes whichever one is showing.
+// Tab, in an empty field, takes whichever one is showing; on touch screens, the send button does.
 const PRESETS = [
   'What did you design for iYurek?', 'Make the logo bigger', 'How do you make dense dashboards readable?',
   'How was this chat built?', 'Can you make it pop?', 'What’s your biggest measurable win?',
@@ -442,14 +447,16 @@ const PRESETS = [
     ph.textContent = inp.placeholder; f.classList.add('rot');
     return { inp, f, ph };
   });
+  // The send button follows the text the visitor can actually see.
+  const set = (ph: HTMLElement, text: string) => { ph.textContent = text; if (preset !== text) { preset = text; syncComposer(); } };
   const show = (text: string) => fields.forEach(({ f, ph }) => {
     f.classList.toggle('q', n >= 0);
-    if (reduce() || !ph.animate || f.offsetParent === null) { ph.textContent = text; return; }
+    if (reduce() || !ph.animate || f.offsetParent === null) { set(ph, text); return; }
     ph.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 160, easing: 'ease-in' })
       .finished.then(() => {
-        ph.textContent = text;
+        set(ph, text);
         ph.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      }, () => { ph.textContent = text; });
+      }, () => { set(ph, text); });
   });
   if (!reduce()) {
     window.setInterval(() => {
