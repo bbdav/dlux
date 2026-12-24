@@ -547,7 +547,8 @@ document.addEventListener('pointerover', (e) => {
 }, { passive: true });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || pane.hidden) return;
+  // The lightbox handles its own Escape first; that press must not close the panel too.
+  if (e.key !== 'Escape' || e.defaultPrevented || pane.hidden) return;
   if (document.querySelector('.lb:not([hidden])') || !$('#menu').hidden) return;
   if (pane.contains(document.activeElement)) { e.preventDefault(); closePane(); }
 });
