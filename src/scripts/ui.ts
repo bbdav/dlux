@@ -70,6 +70,9 @@ const GAP = 24;
 let track: HTMLElement | null = null;
 let settling: (() => void) | null = null;
 
+/** Decode ahead of time, so a picture's first appearance doesn't stall the slide. */
+const ready = (img: HTMLImageElement) => img.decode().catch(() => { /* swapped or broken: slide anyway */ });
+
 function slot(s: Shot, pos: number, current = false) {
   const el = document.createElement('div');
   el.className = 'lbslot';
@@ -78,6 +81,7 @@ function slot(s: Shot, pos: number, current = false) {
   const img = document.createElement('img');
   img.className = 'lbimg'; img.decoding = 'async'; img.draggable = false;
   img.src = s.src; img.alt = current ? s.alt : '';
+  ready(img);
   el.appendChild(img);
   return el;
 }
@@ -115,31 +119,44 @@ function renderLb() {
   }
   yt.hidden = true;
   d.setAttribute('aria-label', 'Image viewer');
-  track = document.createElement('div'); track.className = 'lbtrack lbin';
+  track = document.createElement('div'); track.className = 'lbtrack lbin'; tx = ty = 0;
   stage.replaceChildren(track);
   fillTrack();
 }
 
-const setTrack = (x: number, y = 0, ms = 0) => {
-  if (!track) return;
-  track.style.transition = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1), opacity ${ms}ms ease` : 'none';
-  track.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+let tx = 0, ty = 0, goal = 0; // where the track is, and where a running glide ends
+const setTrack = (x: number, y = 0) => {
+  tx = x; ty = y;
+  if (track) track.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 };
 
-/** Animate the track to `to` px, then run `done`. Works with reduced motion too. */
-function glide(to: number, ms: number, done?: () => void) {
+/** Animate the track to `to` px, then run `done`. Works with reduced motion too.
+    A late frame holds the slide back instead of skipping part of it: the first
+    paint of a big image can stall, and most of the distance is covered early. */
+function glide(to: number, ms: number, done?: () => void, wait?: Promise<unknown>) {
   if (!track) return;
-  const t = track;
   track.classList.remove('lbin');
-  if (reduce()) ms = 0;
-  let fired = false;
-  const end = () => { if (fired) return; fired = true; settling = null; t.removeEventListener('transitionend', onEnd); done?.(); };
-  const onEnd = (e: TransitionEvent) => { if (e.target === t && e.propertyName === 'transform') end(); };
-  settling = end;
-  if (!ms) { setTrack(to); end(); return; }
-  t.addEventListener('transitionend', onEnd);
-  requestAnimationFrame(() => setTrack(to, 0, ms));
-  setTimeout(end, ms + 80);
+  let fired = false, raf = 0, timer = 0;
+  const end = () => {
+    if (fired) return;
+    fired = true; settling = null; cancelAnimationFrame(raf); clearTimeout(timer);
+    setTrack(to); done?.();
+  };
+  settling = end; goal = to;
+  if (reduce() || !ms) { end(); return; }
+  const x0 = tx, y0 = ty; let run = 0, last = 0;
+  const frame = (now: number) => {
+    if (fired) return;
+    if (last) run += Math.min(now - last, 34);
+    last = now;
+    const k = 1 - (1 - Math.min(1, run / ms)) ** 3;
+    if (k >= 1) { end(); return; }
+    setTrack(x0 + (to - x0) * k, y0 * (1 - k));
+    raf = requestAnimationFrame(frame);
+  };
+  const go = () => { if (!fired) raf = requestAnimationFrame(frame); };
+  if (wait) Promise.race([wait, new Promise((ok) => setTimeout(ok, 200))]).then(go); else go();
+  timer = window.setTimeout(end, ms + 500); // frames stop in a hidden tab
 }
 
 function openLb(state: NonNullable<typeof lb>) {
@@ -168,23 +185,32 @@ function closeLb() {
   target.focus({ preventScroll: true });
 }
 
+/** Reuse a slot for another picture; re-setting the same one would decode it again. */
+function swap(el: HTMLElement, src: string) {
+  const img = el.querySelector('img')!;
+  if (img.getAttribute('src') !== src) { img.src = src; ready(img); }
+}
+
 /** Slide one image along. `from` is where a drag left the track. */
 function stepLb(dir: number, from = 0, ms = 380) {
   if (!lb || lb.imgs.length < 2 || !track) return;
-  settling?.(); // finish any slide in progress first
+  // Pressed again mid-slide: finish the bookkeeping, but carry on from here.
+  const carry = settling ? tx - goal : 0;
+  settling?.();
   resetZoom();
   const n = lb.imgs.length;
   const w = track.clientWidth + GAP;
-  if (from) setTrack(from);
+  setTrack(from || Math.max(-w, Math.min(w, carry)));
   lb.i = (lb.i + dir + n) % n;
   syncLbText();
+  const coming = track.children[dir > 0 ? 2 : 0].querySelector('img')!;
   glide(-dir * w, ms, () => {
     if (!lb || !track) return;
     // Rotate the slots instead of reloading: the visible image stays in place.
     const slots = [...track.children] as HTMLElement[];
     const at = (k: number) => lb!.imgs[(k + n) % n];
-    if (dir > 0) { const first = slots[0]; first.querySelector('img')!.src = at(lb.i + 1).src; track.appendChild(first); }
-    else { const last = slots[slots.length - 1]; last.querySelector('img')!.src = at(lb.i - 1).src; track.prepend(last); }
+    if (dir > 0) { const first = slots[0]; swap(first, at(lb.i + 1).src); track.appendChild(first); }
+    else { const last = slots[slots.length - 1]; swap(last, at(lb.i - 1).src); track.prepend(last); }
     ([...track.children] as HTMLElement[]).forEach((el, k) => {
       const pos = k - 1, img = el.querySelector('img')!;
       el.style.transform = `translateX(calc(${pos * 100}% + ${pos * GAP}px))`;
@@ -192,7 +218,7 @@ function stepLb(dir: number, from = 0, ms = 380) {
       if (pos === 0) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
     });
     setTrack(0);
-  });
+  }, from ? undefined : ready(coming));
 }
 
 function zoom(b: HTMLElement) {
