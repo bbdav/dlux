@@ -742,8 +742,11 @@ html:has(body.page){scrollbar-gutter:stable}
 html.inspecting,html.inspecting *{cursor:crosshair!important}
 .inshint{display:none!important}
 @media (min-width:1024px){.inshint{display:flex!important}}
-.inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid var(--line);background:var(--card);box-shadow:var(--hl),var(--e2);font-size:13px;color:var(--ink2);pointer-events:none;animation:rise .4s var(--ease) backwards;transition:opacity .35s,transform .35s var(--ease)}
-.inshint kbd{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--pill);border:1px solid var(--line);background:var(--sunken);font:inherit;font-weight:560;color:var(--ink)}
+.inshint{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--pill);border:1px solid transparent;background:var(--ink);box-shadow:var(--e2);font-size:13px;font-weight:500;color:var(--bg);pointer-events:none;animation:rise .4s var(--ease) backwards;transition:opacity .35s,transform .35s var(--ease)}
+.inshint svg{flex:0 0 auto;opacity:.7;margin-right:2px}
+.inshint kbd{min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--pill);border:1px solid color-mix(in srgb,var(--bg) 22%,transparent);background:color-mix(in srgb,var(--bg) 14%,transparent);box-shadow:0 1px 0 color-mix(in srgb,var(--bg) 18%,transparent);font:inherit;font-weight:600;color:var(--bg);animation:kPress .5s var(--ease) 1s 2}
+@keyframes kPress{40%{transform:translateY(1px) scale(.9);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.inshint kbd{animation:none}}
 .inshint.out{opacity:0;transform:translateY(6px)}
 /* "Use Comic Sans": until the answer changes its mind */
 .fx-comic,.fx-comic *{font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive!important}

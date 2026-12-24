@@ -156,11 +156,11 @@ if (fine.matches) {
   addEventListener('blur', () => { spoiled = false; end(); });
   addEventListener('pointerdown', () => { if (on) queue(); });
 
-  // A quiet, permanent hint on wide screens; it steps aside while inspecting.
+  // A permanent hint on wide screens; it steps aside while inspecting.
   const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
   hint = document.createElement('div');
   hint.className = 'inshint'; hint.setAttribute('aria-hidden', 'true');
-  hint.innerHTML = `Hold <kbd>${mac ? '⌥' : 'Alt'}</kbd> to inspect`;
+  hint.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Hold <kbd>${mac ? '⌥' : 'Alt'}</kbd> to inspect`;
   setTimeout(() => document.body.appendChild(hint!), 1200);
 }
 
