@@ -546,13 +546,6 @@ document.addEventListener('pointerover', (e) => {
   if (key) load(key).catch(() => {});
 }, { passive: true });
 
-document.addEventListener('keydown', (e) => {
-  // The lightbox handles its own Escape first; that press must not close the panel too.
-  if (e.key !== 'Escape' || e.defaultPrevented || pane.hidden) return;
-  if (document.querySelector('.lb:not([hidden])') || !$('#menu').hidden) return;
-  if (pane.contains(document.activeElement)) { e.preventDefault(); closePane(); }
-});
-
 addEventListener('popstate', () => {
   const key = keyFor(location.pathname);
   if (key) openPane(key, false); else closePane(true);
