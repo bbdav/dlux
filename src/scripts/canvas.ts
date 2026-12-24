@@ -1,13 +1,12 @@
 /* Home screen only: the page as a frame on a design canvas. A cursor selects
-   three elements, with rulers showing while it works, then parks beside the
-   frame. Decorative: aria-hidden, no pointer events, sits behind the page. */
+   three elements on every page load, with rulers showing while it works, then
+   parks beside the frame. Any interaction stops it and fades it out. Decorative: aria-hidden, no pointer events, sits behind the page. */
 const body = document.body;
 const entry = document.querySelector<HTMLElement>('#entry');
 const inner = entry?.querySelector<HTMLElement>('.in');
 const wide = matchMedia('(min-width: 1024px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const STOPS = ['.hello h1', '.composer', '.sugs'];
-const SEEN = 'canvas-seen';
 
 if (entry && inner) {
   const fx = document.createElement('div');
@@ -24,7 +23,7 @@ if (entry && inner) {
   const move = (x: number, y: number) => { cur.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; };
 
   let f = { l: 0, t: 0, r: 0, b: 0 }, top = 0;
-  let timer = 0, playing = false, parked = false;
+  let timer = 0, playing = false, parked = false, done = false;
   const home = () => wide.matches && !body.classList.contains('active') && !body.classList.contains('has-pane');
   const later = (fn: () => void, ms: number) => { timer = window.setTimeout(fn, ms); };
 
@@ -81,25 +80,37 @@ if (entry && inner) {
       const ok = layout();
       fx.classList.toggle('show', ok);
       if (!ok) { if (playing) park(); return; }
-      if (playing && shown) park(); // the layout moved under the cursor
+      if (playing) park(); // the layout moved under the cursor
       if (shown) return;
       shown = true;
-      let seen = false;
-      try { seen = !!sessionStorage.getItem(SEEN); sessionStorage.setItem(SEEN, '1'); } catch { /* storage off */ }
-      if (seen || still.matches) park(); else play();
+      if (done || still.matches) park(); else play();
     });
   }
 
-  const stop = () => { if (playing) park(); };
-  for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, stop, { passive: true });
-  // Typing: the cursor bows out for good.
-  entry.querySelector('input')?.addEventListener('input', () => { stop(); cur.classList.add('gone'); }, { once: true });
+  /** The visitor did something: stop, and the cursor leaves until the next page load. */
+  function dismiss() {
+    if (done) return;
+    done = true; clearTimeout(timer); playing = false;
+    fx.classList.remove('rule'); sel.classList.remove('on'); cur.classList.add('gone');
+  }
+  for (const t of ['pointerdown', 'keydown', 'wheel']) addEventListener(t, dismiss, { passive: true });
+  entry.querySelector('input')?.addEventListener('input', dismiss); // paste, dictation
 
-  document.fonts.ready.then(() => {
+  // Opened in a background tab: wait until someone is looking.
+  const seen = new Promise<void>((ok) => {
+    if (!document.hidden) ok();
+    else document.addEventListener('visibilitychange', () => ok(), { once: true });
+  });
+  Promise.all([document.fonts.ready, seen]).then(() => {
     sync();
     addEventListener('resize', sync);
+    // Back/forward can restore the old page instead of loading it: enter afresh.
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      done = shown = parked = false; cur.classList.remove('gone'); sync();
+    });
     new MutationObserver(() => {
-      if (!home()) { stop(); fx.classList.remove('show'); } else setTimeout(sync, 460); // after the panel closes
+      if (!home()) { dismiss(); fx.classList.remove('show'); } else setTimeout(sync, 460); // after the panel closes
     }).observe(body, { attributes: true, attributeFilter: ['class'] });
   });
 }
