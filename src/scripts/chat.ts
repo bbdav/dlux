@@ -39,7 +39,7 @@ const PAGES: Record<string, { t: string; m: string; i: keyof typeof icons }> = {
   about: { t: 'About me', m: 'Background, how I work, AI, research and references', i: 'doc' },
   resume: { t: 'Résumé', m: 'Experience since 2012 and education', i: 'doc' },
   work: { t: 'All work', m: 'Eight case studies, filterable by kind', i: 'panel' },
-  contact: { t: 'Contact', m: 'Email, LinkedIn and where I’m based', i: 'mail' },
+  contact: { t: 'Contact', m: 'Email, LinkedIn, Toptal and where I’m based', i: 'mail' },
 };
 
 let turns: Turn[] = [];
