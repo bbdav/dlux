@@ -267,10 +267,15 @@ function stop() {
   renderReads(t); settle(t); syncComposer();
 }
 
+/** Width the thread's scrollbar takes, so the composer below can stay centered on it. */
+const syncGutter = () => { if (!cs.hidden) dock.style.setProperty('--sbw', cs.offsetWidth - cs.clientWidth + 'px'); };
+addEventListener('resize', syncGutter);
+
 function activate() {
   if (body.classList.contains('active')) return;
   body.classList.add('active');
   entry.hidden = true; cs.hidden = false; dock.hidden = false;
+  syncGutter();
   $('.newchat').hidden = false;
 }
 

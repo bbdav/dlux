@@ -769,6 +769,13 @@ html.inspecting,html.inspecting *{cursor:crosshair!important}
 .fld input:not(:placeholder-shown) ~ .usek{visibility:hidden}
 @media (hover:none),(pointer:coarse){.fld.q .usek{display:inline-flex}.fld.q .cph{padding-right:80px}}
 @media (hover:hover) and (pointer:fine){.tabk{display:inline-flex}.fld.q:focus-within .tabk{opacity:1}.fld.q:focus-within .cph{padding-right:72px}}
+/* Home suggestions: hover edges match the composer's, arrows line up with its text */
+.entry .sugs{margin-inline:0}
+.entry .sug{padding:0 12px 0 22px}
+@container (max-width:600px){.entry .sug{padding:0 10px 0 12px;gap:10px;font-size:14px}}
+@container (max-width:520px){.entry .sug{padding-left:20px;font-size:14.5px}}
+/* Chat: center the composer on the thread, which gives up --sbw to its scrollbar */
+.dock .in{position:relative;left:calc(var(--sbw,0px) / -2)}
 /* Home: design canvas behind the empty chat (scripts/canvas.ts) */
 .cv{display:none}
 @media (min-width:1024px){
