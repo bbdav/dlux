@@ -187,7 +187,7 @@
   {
    "label": "Contact",
    "q": "How do I reach you?",
-   "a": "Email is fastest. I’m taking on freelance and part-time product design work, directly or through Toptal, and I can start with two weeks’ notice. A line about the product and the team is plenty to start.",
+   "a": "Email is fastest. I’m taking on freelance and part-time product design work, directly or through Toptal. A line about the product and the team is plenty to start.",
    "reads": [],
    "f": [
     5,
@@ -782,7 +782,7 @@
   {
    "label": "Availability",
    "q": "When can you start?",
-   "a": "I’m not looking for a permanent role right now. I’m taking on freelance and part-time product design work, remotely on Eastern Time, and I can start with two weeks’ notice.",
+   "a": "I’m taking on freelance and part-time product design work, remotely on Eastern Time. The start date depends on the project, so email me what you need and when. I’m not looking for a permanent role right now.",
    "reads": [
     [
      "Read",
